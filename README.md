@@ -84,7 +84,7 @@ Use a personal Google account, not a work or school one: an administrator there 
 3. Delete what is in the editor, paste the whole of [`apps-script/Code.gs`](apps-script/Code.gs), and click **Save** (the disk icon).
 4. Click **Deploy → New deployment**. Next to "Select type", click the gear and choose **Web app**.
 5. Set **Execute as: Me** and **Who has access: Anyone**. It must be "Anyone", not "Anyone with Google account": guests are not signed in.
-6. Click **Deploy**. Google asks you to authorize. Choose your own account. Google then says "Google hasn't verified this app". That is expected: you wrote the script yourself and Google has not reviewed it. Before you go on, read what it asks for. It must say only that it wants to see and manage **spreadsheets this app is installed in** (this one spreadsheet). If it mentions all your spreadsheets, Drive, Gmail, Contacts or Calendar, click **Cancel** and tell the coordinator: the pasted code is not the code in this repository. If it is right, click **Advanced → Go to (project name) (unsafe) → Allow**.
+6. Click **Deploy**. Google asks you to authorize. Choose your own account. Google then says "Google hasn't verified this app". That is expected: you wrote the script yourself and Google has not reviewed it. Before you go on, read what it asks for. It must say only that it wants to see and manage **spreadsheets this app is installed in** (this one spreadsheet). If the wording differs a little from this but names only this one spreadsheet, that is fine. If it mentions all your spreadsheets, Drive, Gmail, Contacts or Calendar, click **Cancel** and tell the coordinator: the pasted code is not the code in this repository. If it is right, click **Advanced → Go to (project name) (unsafe) → Allow**.
    To undo it later: open <https://myaccount.google.com/permissions>, choose this script, and click **Remove access**.
 7. Copy the **Web app URL**. It looks like `https://script.google.com/macros/s/AKfycb…/exec` and must end in `/exec`. Send it to the coordinator in a private message. Do not put it in `content.js` yourself, and do not post it anywhere yet: until the test below has passed, the address must stay private, because the page and this repository are public.
    The coordinator then tests your sheet with you:
@@ -134,7 +134,8 @@ If rows from strangers ever show up, delete them, and in Apps Script deploy a ne
 
 ### Known limits
 
-- A reply that took longer than 25 seconds is shown as not sent, but Google may still write it. If the guest then corrects the answer and sends again, and the slow first request lands after the second one, the row keeps the older answer. This needs a very slow connection twice in a row; it is left as is.
+- A reply that took longer than 25 seconds is shown as not sure to have reached you, and Google may still write it. If the guest then corrects the answer and sends again, and the slow first request lands after the second one, the row keeps the older answer. This needs a very slow connection twice in a row; it is left as is.
+- A shared phone: the next person who opens the invitation in the same browser sees the name and answer last sent from it, filled in. Typing their own name makes a new reply; a private window, or clearing the site's data, starts empty. Every page on the owner's GitHub Pages address (`iamvade.github.io`) shares this browser storage, so the owner's other pages there could read the kept name and reply id.
 - A reply sent from two browsers on one phone (for example a chat app's browser and then Safari) makes two rows; see "Look at the sheet before the party".
 
 ## Sections
