@@ -13,7 +13,8 @@ const T = {
   changedNotSent: 'CHANGED',
   returnSent: 'BACK-SENT',
   returnKept: 'BACK-KEPT',
-  returnUnsent: 'BACK-UNSENT',
+  returnUnsent: 'BACK-UNSURE',
+  returnNotSent: 'BACK-NOTSENT',
   thanks: {
     kept: { coming: 'KEPT-C', notComing: 'KEPT-N' },
     sent: { coming: 'SENT-C', notComing: 'SENT-N' },
@@ -81,11 +82,15 @@ test('back after a reply the sheet confirmed: it says the reply is saved, the bu
   assert.deepEqual(view(replyStep(s, { type: 'change' })), { text: 'CHANGED', bad: false, disabled: false });
 });
 
-test('back after a reply the sheet never confirmed: it says it is not sent, the button is on', () => {
-  assert.deepEqual(view(load({ status: 'unsent' })), { text: 'BACK-UNSENT', bad: false, disabled: false });
-  assert.deepEqual(view(load({ status: 'kept' })), { text: 'BACK-UNSENT', bad: false, disabled: false }, 'kept before the sheet was turned on');
-  assert.deepEqual(view(load({})), { text: 'BACK-UNSENT', bad: false, disabled: false }, 'an old record with no status');
-  assert.deepEqual(view(replyStep(load({ status: 'unsent' }), { type: 'change' })), { text: 'BACK-UNSENT', bad: false, disabled: false });
+test('back after a send whose answer never came: it says the reply may not have reached us, the button is on', () => {
+  assert.deepEqual(view(load({ status: 'unsent' })), { text: 'BACK-UNSURE', bad: false, disabled: false });
+  assert.deepEqual(view(load({})), { text: 'BACK-UNSURE', bad: false, disabled: false }, 'a record with no status the page knows');
+  assert.deepEqual(view(replyStep(load({ status: 'unsent' }), { type: 'change' })), { text: 'BACK-UNSURE', bad: false, disabled: false });
+});
+
+test('back after a reply kept before the sheet was turned on: no request was made, so it plainly says not sent', () => {
+  assert.deepEqual(view(load({ status: 'kept' })), { text: 'BACK-NOTSENT', bad: false, disabled: false });
+  assert.deepEqual(view(replyStep(load({ status: 'kept' }), { type: 'change' })), { text: 'BACK-NOTSENT', bad: false, disabled: false });
 });
 
 test('back with replies kept only in the browser: it says so and never says sent', () => {

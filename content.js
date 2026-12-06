@@ -184,10 +184,13 @@ export default {
     // The guest changed the form after sending: the change is not sent yet.
     changedNotSent: 'Өөрчлөлтөө илгээнэ үү.',
     // On a return visit, above the form filled with the last reply.
-    // returnSent: the sheet saved it; returnUnsent: the sheet never confirmed it;
+    // returnSent: the sheet saved it; returnUnsent: a send was made but its
+    // answer never came, so the sheet may or may not have it; returnNotSent:
+    // kept before the sheet was turned on, so it was never sent;
     // returnKept: replies stay on the guest's phone (no repliesUrl).
     returnSent: 'Таны хариу хадгалагдсан байна. Өөрчлөх бол доорх хэсгийг засаад дахин илгээнэ үү.',
-    returnUnsent: 'Таны хариу бидэнд хараахан илгээгдээгүй байна. Доорх товчийг дарж илгээнэ үү.',
+    returnUnsent: 'Таны хариу бидэнд хүрсэн эсэх баттай биш байна. Доорх товчийг дарж дахин илгээнэ үү.',
+    returnNotSent: 'Таны хариу бидэнд хараахан илгээгдээгүй байна. Доорх товчийг дарж илгээнэ үү.',
     returnKept: 'Таны хариу энэ утсанд хадгалагдсан байна, бидэнд одоохондоо илгээгдээгүй. Өөрчлөх бол доорх хэсгийг засаад дахин илгээнэ үү.',
     errors: {
       required: 'Энэ хэсгийг бөглөнө үү.',

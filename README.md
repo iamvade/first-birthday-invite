@@ -28,7 +28,7 @@ Open `content.js` in any text editor. It has one entry per thing on the page, ea
 - `music`: `null` for no music, or a file such as `'music/song.mp3'`. The music button only appears when a file is named, and it stays off until the guest turns it on.
 - `text`: every other word on the page, the Mongolian draft copy below included, and how dates are written (`dateWords`). `{name}` in a text becomes her name.
 - `repliesUrl`: the address of the replies web app, ending in `/exec` (see "Turn on replies"). `''` keeps replies on the guest's phone.
-- `text.sendFailed`, `sendRefused`, `changedNotSent`, `returnSent`, `returnUnsent`, `returnKept`: the reply form's status lines (see the copy table below).
+- `text.sendFailed`, `sendRefused`, `changedNotSent`, `returnSent`, `returnUnsent`, `returnNotSent`, `returnKept`: the reply form's status lines (see the copy table below).
 - `text.thanks`: the thank-you lines after a send. `kept` shows while replies stay on the guest's phone; `sent` once the sheet has saved the reply; `updated` when a guest sends again and their earlier reply is replaced.
 
 Keep the quotes and the commas at line ends.
@@ -58,7 +58,7 @@ npm test
 Runs the `node --test` tests in `test/*.test.js`. There are no dependencies to install.
 
 - `logic.test.js`: the logic in `logic.js`: the month calendar, the written-out date, the countdown, the calendar file, the guest name from the link, the form input limits, the reply prompt, the "not sent yet" line and the thank-you choice.
-- `reply-flow.test.js`: the reply form's states (`replyStep` and `replyView` in `logic.js`): sending, sent, changed after a send or while sending, each kind of failure, and a return visit with a reply the sheet did or did not confirm.
+- `reply-flow.test.js`: the reply form's states (`replyStep` and `replyView` in `logic.js`): sending, sent, changed after a send or while sending, each kind of failure, and a return visit with a reply the sheet confirmed, one whose answer never came, and one kept before replies were turned on.
 - `page.test.js`: the tab bar's three tabs, the first-year facts with no month photos, the inert hidden field and the favicon.
 - `fallback.test.js`: the cover text in `index.html` matches `content.js`. `content.test.js`: `repliesUrl` is empty or a web app address, every thank-you and status line is there, the refusal line does not ask to try again, and no phone number is set.
 - `contract.test.js`: the reply contract. `replies.contract.json` holds sample replies (valid ones, each kind of invalid one, a formula-looking name, each invisible character range, bodies of 4096 and 4097 characters, the same reply id twice) with the outcome both sides must give. The page's checks (`validateRsvp` in `logic.js`) and the script's (`apps-script/Code.gs`) both run against it.
@@ -164,7 +164,8 @@ If rows from strangers ever show up, delete them, and in Apps Script deploy a ne
 | Refused (a retry will not work) | Хариуг тань хүлээн авч чадсангүй. Бидэнд шууд хэлнэ үү. | We could not take your reply. Please tell us directly. |
 | Changed after sending | Өөрчлөлтөө илгээнэ үү. | Send your change. |
 | Back, reply saved | Таны хариу хадгалагдсан байна. Өөрчлөх бол доорх хэсгийг засаад дахин илгээнэ үү. | Your reply is saved. To change it, edit the form below and send again. |
-| Back, reply not sent | Таны хариу бидэнд хараахан илгээгдээгүй байна. Доорх товчийг дарж илгээнэ үү. | Your reply has not reached us yet. Press the button below to send it. |
+| Back, answer to a send never came | Таны хариу бидэнд хүрсэн эсэх баттай биш байна. Доорх товчийг дарж дахин илгээнэ үү. | We are not sure your reply reached us. Press the button below to send it again. |
+| Back, kept before replies were turned on | Таны хариу бидэнд хараахан илгээгдээгүй байна. Доорх товчийг дарж илгээнэ үү. | Your reply has not reached us yet. Press the button below to send it. |
 | Back, replies kept on the phone | Таны хариу энэ утсанд хадгалагдсан байна, бидэнд одоохондоо илгээгдээгүй. Өөрчлөх бол доорх хэсгийг засаад дахин илгээнэ үү. | Your reply is kept on this phone and has not been sent to us yet. To change it, edit the form below and send again. |
 
 Verse:
