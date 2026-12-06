@@ -326,6 +326,7 @@ export const RETRY_REASONS = ['network', 'timeout', 'unreadable', 'busy', 'error
 //   { type: 'change', otherName }  the guest changed anything in the form
 // otherName is true when the name in the form would make a new reply (a new
 // row) rather than change the one sent last (storage.js newGuest).
+// A send while a send is running changes nothing.
 // Phases: idle, sending, sent, changed (after a send, not sent yet),
 // failed, back (a return visit with a reply kept in this browser).
 export function replyStep(state = { phase: 'idle' }, event = {}) {
@@ -341,6 +342,7 @@ export function replyStep(state = { phase: 'idle' }, event = {}) {
       return { phase: 'back', saved: 'unsure' };
     }
     case 'send':
+      if (state.phase === 'sending') return state;
       return { phase: 'sending', changedWhileSending: false };
     case 'ok':
       if (state.changedWhileSending) return { phase: 'changed', otherName: event.otherName === true };
