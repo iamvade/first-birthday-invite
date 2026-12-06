@@ -481,16 +481,13 @@ function setupMusic() {
 
 // ---------- start ----------
 // The HTML alone shows a readable cover (name, date, place, hosts) for a
-// browser where this script never runs. Once it runs: lock the page under
-// the cover, show the open button and drop the no-script lines.
-function boot() {
-  document.body.classList.add('locked');
-  $('app').inert = true;
-  $('open').hidden = false;
-  $('fallback').remove();
-}
+// browser where this script never runs or stops part-way. The page is locked
+// under the cover first; the open button appears and the no-script lines go
+// only once everything below has run, so a failure anywhere leaves the
+// readable cover, not a dead button.
+document.body.classList.add('locked');
+$('app').inert = true;
 
-boot();
 fillText();
 renderCover();
 renderInvitation();
@@ -504,3 +501,6 @@ renderRsvp();
 renderSignOff();
 setupTabs();
 setupMusic();
+
+$('open').hidden = false;
+$('fallback').remove();
