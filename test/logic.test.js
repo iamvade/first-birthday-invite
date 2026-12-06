@@ -104,8 +104,21 @@ test('ics text uses CRLF line endings only', () => {
 
 test('ics text escapes commas, semicolons, backslashes and newlines', () => {
   const lines = unfold(icsText(EVENT)).split('\r\n');
-  assert.ok(lines.includes('LOCATION:«Солонго» танхим\\, 3 давхар\; Улаанбаатар'));
+  assert.ok(lines.includes('LOCATION:«Солонго» танхим\\, 3 давхар\\; Улаанбаатар'));
   assert.ok(lines.includes('DESCRIPTION:Line one\\nback\\\\slash'));
+});
+
+test('ics text escapes a semicolon in the title', () => {
+  const lines = unfold(icsText({ ...EVENT, title: 'Номин; 1 нас' })).split('\r\n');
+  assert.ok(lines.includes('SUMMARY:Номин\\; 1 нас'));
+});
+
+test('ics text turns a bare CR and a CRLF into an escaped newline, never a raw CR', () => {
+  const text = icsText({ ...EVENT, location: 'x\ry', description: 'a\r\nb' });
+  const lines = unfold(text).split('\r\n');
+  assert.ok(lines.includes('LOCATION:x\\ny'));
+  assert.ok(lines.includes('DESCRIPTION:a\\nb'));
+  assert.ok(!/\r(?!\n)/.test(text), 'no CR outside a CRLF line ending');
 });
 
 test('ics end time crosses midnight correctly', () => {
