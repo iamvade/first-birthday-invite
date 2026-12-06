@@ -17,6 +17,10 @@ export default {
   // draws the calendar, runs the countdown and makes the calendar file.
   start: '2027-03-13T12:00:00+08:00',
 
+  // How long the party lasts, in hours (1.5 is an hour and a half). Used by
+  // the calendar file, the "party is over" line and {hours} in the programme.
+  durationHours: 2,
+
   // The parents' names in the sign-off.
   signOff: 'Аав Тэмүүлэн, ээж Сарнай',
 
@@ -105,6 +109,16 @@ export default {
       'Хайртай хүмүүстэйгээ хуваалцъя.',
     ],
 
+    // How dates are written. {year}, {month}, {day}, {weekday} and {time}
+    // are filled in; {monthDay} is the monthDay line below.
+    dateWords: {
+      weekdays: ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба'],
+      weekdaysShort: ['НЯ', 'ДА', 'МЯ', 'ЛХ', 'ПҮ', 'БА', 'БЯ'], // calendar heading, Sunday first
+      monthDay: '{month}-р сарын {day}',
+      monthTitle: '{year} оны {month}-р сар',
+      full: '{year} оны {monthDay} · {weekday} · {time}',
+    },
+
     dateTitle: 'Болох өдөр',
     countdownTitle: 'Үлдсэн хугацаа',
     countdownUnits: ['ӨДӨР', 'ЦАГ', 'МИНУТ', 'СЕКУНД'],
@@ -117,7 +131,7 @@ export default {
     calendarTitle: '{name} 1 нас хүрлээ',
 
     programmeTitle: 'Хөтөлбөр',
-    programmeChips: ['⏱ 2 цаг', 'Хүүхдүүдээ дагуулаад ирээрэй'],
+    programmeChips: ['⏱ {hours} цаг', 'Хүүхдүүдээ дагуулаад ирээрэй'],
 
     firstYearTitle: 'Миний анхны жил',
 

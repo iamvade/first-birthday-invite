@@ -58,21 +58,28 @@ export function monthGrid(iso) {
   return { year, month, day, weeks };
 }
 
-export const WEEKDAYS = ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба'];
-export const WEEKDAYS_SHORT = ['НЯ', 'ДА', 'МЯ', 'ЛХ', 'ПҮ', 'БА', 'БЯ'];
-
 const pad2 = (n) => String(n).padStart(2, '0');
 
+// Dates are written with the words in content.js (text.dateWords):
+//   weekdays    seven names, Sunday first
+//   monthDay    '{month}-р сарын {day}'
+//   monthTitle  '{year} оны {month}-р сар'
+//   full        '{year} оны {monthDay} · {weekday} · {time}'
+function dateValues(iso, words) {
+  const { year, month, day, hour, minute } = parseLocal(iso);
+  const values = { year, month, day, weekday: words.weekdays[weekday(year, month, day)], time: `${pad2(hour)}:${pad2(minute)}` };
+  values.monthDay = fill(words.monthDay, values);
+  return values;
+}
+
 // "3-р сарын 13": month and day in words, no year.
-export function monthDay(iso) {
-  const { month, day } = parseLocal(iso);
-  return `${month}-р сарын ${day}`;
+export function monthDay(iso, words) {
+  return dateValues(iso, words).monthDay;
 }
 
 // "2027 оны 3-р сарын 13 · Бямба · 12:00"
-export function writtenDate(iso) {
-  const { year, month, day, hour, minute } = parseLocal(iso);
-  return `${year} оны ${monthDay(iso)} · ${WEEKDAYS[weekday(year, month, day)]} · ${pad2(hour)}:${pad2(minute)}`;
+export function writtenDate(iso, words) {
+  return fill(words.full, dateValues(iso, words));
 }
 
 // "12:00"
@@ -82,19 +89,15 @@ export function startTime(iso) {
 }
 
 // "2027 оны 3-р сар", the calendar heading.
-export function monthTitle(iso) {
-  const { year, month } = parseLocal(iso);
-  return `${year} оны ${month}-р сар`;
+export function monthTitle(iso, words) {
+  return fill(words.monthTitle, dateValues(iso, words));
 }
 
-// The party length, used for the "ended" state and the calendar file.
-export const DURATION_HOURS = 2;
-
 // { state: 'before', days, hours, minutes, seconds } until the start,
-// then { state: 'started' } for the party, then { state: 'ended' }.
-export function countdown(iso, nowMs) {
+// then { state: 'started' } for the party's length in hours, then { state: 'ended' }.
+export function countdown(iso, nowMs, hours) {
   const start = startMs(iso);
-  if (nowMs >= start + DURATION_HOURS * 3600e3) return { state: 'ended' };
+  if (nowMs >= start + hours * 3600e3) return { state: 'ended' };
   if (nowMs >= start) return { state: 'started' };
   const s = Math.floor((start - nowMs) / 1000);
   return {
@@ -106,10 +109,10 @@ export function countdown(iso, nowMs) {
   };
 }
 
-// Wall-clock fields plus whole hours, as "YYYYMMDDTHHMMSS" (no zone).
+// Ulaanbaatar wall-clock time plus some hours, as "YYYYMMDDTHHMMSS" (no zone).
 function icsLocal(iso, plusHours = 0) {
   const { year, month, day, hour, minute } = parseLocal(iso);
-  const d = new Date(Date.UTC(year, month - 1, day, hour + plusHours, minute));
+  const d = new Date(Date.UTC(year, month - 1, day, hour, minute + Math.round(plusHours * 60)));
   return `${d.getUTCFullYear()}${pad2(d.getUTCMonth() + 1)}${pad2(d.getUTCDate())}T${pad2(d.getUTCHours())}${pad2(d.getUTCMinutes())}00`;
 }
 
@@ -149,9 +152,9 @@ function icsFold(line) {
   return out.join('\r\n');
 }
 
-// The .ics calendar file for the party: two hours, Ulaanbaatar time
+// The .ics calendar file for the party, `hours` long, in Ulaanbaatar time
 // (UTC+8 all year since 2017, so one STANDARD rule is enough).
-export function icsText({ start, title, location, description, now }) {
+export function icsText({ start, hours, title, location, description, now }) {
   const stamp = icsLocal(start);
   const lines = [
     'BEGIN:VCALENDAR',
@@ -172,7 +175,7 @@ export function icsText({ start, title, location, description, now }) {
     `UID:${stamp}-first-birthday@invite`,
     `DTSTAMP:${icsUtc(now)}`,
     `DTSTART;TZID=Asia/Ulaanbaatar:${stamp}`,
-    `DTEND;TZID=Asia/Ulaanbaatar:${icsLocal(start, DURATION_HOURS)}`,
+    `DTEND;TZID=Asia/Ulaanbaatar:${icsLocal(start, hours)}`,
     `SUMMARY:${icsEscape(title)}`,
     `LOCATION:${icsEscape(location)}`,
     `DESCRIPTION:${icsEscape(description)}`,
