@@ -93,7 +93,7 @@ No ready Mongolian wording for a first-birthday invite turned up in the search, 
 
 Two routes:
 
-- **eventy.mn.** Its basic package is 30,000₮ for one event, as read from its package page in December 2026. It covers 20+ templates, guest replies with head count, 10 photos and one song, map, programme, wishes, and a guest's name on each invite. It is free to create and try. The limits: its templates, and 10 photos, so the 12-month strip would be one collage image.
+- **eventy.mn.** Its basic package is 30,000₮ for one event, as read from its package page in December 2026. The package lists 20+ templates, guest replies with head count, 10 photos and one song, map, programme, gift account and wishes. The site also advertises a guest's own name on each invite; the package page does not say whether that is included. It is free to create and try, and you pay once you are happy with it. The limits: its templates, and 10 photos, so the 12-month strip would be one collage image.
 - **Our own page.** This mockup turned into a real page. Full control of the look and sections; the RSVP and wishes need somewhere to be saved.
 
 ## Still needed
