@@ -3,44 +3,46 @@
 //
 //  Change the text between the quotes '...' and save the file.
 //  Keep the quotes, the commas at line ends and the brackets as they are.
-//  All of it is EXAMPLE content for now: replace it with the real details.
+//  The programme is a draft to confirm; the photos are still to come.
 //
 //  {name} anywhere in a text is replaced with her name below.
 // =====================================================================
 
 export default {
   // Her name, as it is written. The cover shows it in capitals.
-  name: 'Номин',
+  name: 'Сортани',
 
   // Date and start time, Ulaanbaatar time. Keep this exact shape:
   // 'YEAR-MONTH-DAYTHOUR:MINUTE:00+08:00'. The page writes it out in words,
   // draws the calendar, runs the countdown and makes the calendar file.
-  start: '2027-03-13T12:00:00+08:00',
+  start: '2026-12-19T18:00:00+08:00',
 
   // How long the party lasts, in hours (1.5 is an hour and a half). Used by
   // the calendar file, the "party is over" line and {hours} in the programme.
-  durationHours: 2,
+  durationHours: 3,
 
   // The parents' names in the sign-off.
-  signOff: 'Аав Тэмүүлэн, ээж Сарнай',
+  signOff: 'Аав Оргил, ээж Мөнхсолонго',
 
   // The place.
-  venue: '«Солонго» танхим, 3 давхар',
-  address: 'Улаанбаатар · байрны урд талд зогсоолтой',
+  venue: 'Koko Kids House',
+  address: 'Зайсан, Богд уулын энгэрт Дугуй цагааны 2 зогсоол өнгөрөөд Хан голомт хотхон',
   // Link opened by "Байршил харах": a Google Maps link to the venue.
-  mapUrl: 'https://maps.google.com/?q=Ulaanbaatar',
+  mapUrl: 'https://www.google.com/maps?q=VW83+M62+koko+kids+house,+HUD+-+22+khoroo,+Ulaanbaatar+17022&ftid=0x5d96950060596089:0x110c4dddf199cf65',
 
-  // Reply-by date (YEAR-MONTH-DAY). In rsvpPrompt below, {date} becomes
-  // "3-р сарын 1". "хүртэл" takes the date as it is, so any date works.
-  rsvpBy: '2027-03-01',
+  // Reply-by date (YEAR-MONTH-DAY), or '' for none. With a date the page
+  // shows rsvpPrompt, where {date} becomes "12-р сарын 16" ("хүртэл" takes
+  // the date as it is, so any date works); with '' it shows rsvpPromptNoDate.
+  rsvpBy: '',
   rsvpPrompt: 'Хариугаа {date} хүртэл өгнө үү.',
+  rsvpPromptNoDate: 'Доорх хэсгийг бөглөж хариугаа өгнө үү.',
 
-  // Whom guests call about the party. Shown under the reply form with a
-  // button that dials the number, and named in the "not sent yet" line.
-  // EXAMPLE ONLY: the number below is made up; put the real one here.
+  // Whom guests call about the party. When a phone is set, it shows under
+  // the reply form as a link that dials it, and the "not sent yet" line
+  // names the contact and the number. With phone: '' neither shows.
   contact: {
-    name: 'ээж Сарнай',
-    phone: '+976 0000 0000',
+    name: 'ээж Мөнхсолонго',
+    phone: '',
   },
 
   // Music: put an .mp3 in the music folder and write its name here,
@@ -73,25 +75,22 @@ export default {
   // Three small facts under the photos.
   facts: [
     { value: '365', label: 'өдөр' },
-    { value: '8', label: 'шүд' },
-    { value: '«ааваа»', label: 'анхны үг' },
+    { value: '6', label: 'шүд' },
+    { value: '«аабаа»', label: 'анхны үг' },
   ],
 
   // The programme. Each row: time, what happens, and an optional note.
   programme: [
-    { time: '12:00', title: 'Зочдоо угтана', note: 'Зургийн буланд зургаа авахуулна' },
-    { time: '12:30', title: 'Нээлт', note: 'Аав, ээжийн талархлын үг' },
-    { time: '12:45', title: 'Бялуу, лаа үлээх' },
-    { time: '13:00', title: 'Зоог' },
-    { time: '13:40', title: 'Дурсгалын зураг' },
-    { time: '14:00', title: 'Тоглоом, чөлөөт цаг' },
+    { time: '18:00', title: 'Зочдоо угтана', note: 'Зургийн буланд зургаа авахуулна' },
+    { time: '18:30', title: 'Нээлт', note: 'Аав, ээжийн талархлын үг' },
+    { time: '18:45', title: 'Бялуу, лаа үлээх' },
+    { time: '19:00', title: 'Зоог' },
+    { time: '20:00', title: 'Дурсгалын зураг' },
+    { time: '20:15', title: 'Тоглоом, чөлөөт цаг' },
   ],
 
   // Wishes shown before any guest writes one. Use [] for none.
-  wishes: [
-    { name: 'Эмээ', text: 'Эрүүл энх, инээд хөөр дүүрэн өсөөрэй, миний хонгор.' },
-    { name: 'Нагац ах', text: 'Аав ээжийнхээ ачийг хариулах сайн хүн болоорой.' },
-  ],
+  wishes: [],
 
   // ---------------------------------------------------------------
   //  Words on the page. Draft Mongolian copy, to proofread.
@@ -188,7 +187,9 @@ export default {
     },
 
     // Shown on both forms while replies are kept only on the guest's phone.
-    // {contactName} and {contactPhone} come from `contact` above.
+    // {contactName} and {contactPhone} come from `contact` above; with no
+    // phone set, notSentYetNoPhone shows instead.
+    notSentYetNoPhone: 'Анхаар: хариу одоохондоо зөвхөн энэ утсанд хадгалагдана, бидэнд очихгүй.',
     notSentYet: 'Анхаар: хариу одоохондоо зөвхөн энэ утсанд хадгалагдана, бидэнд очихгүй. Бидэнд мэдэгдэхийн тулд {contactPhone} дугаарт залгана уу ({contactName}).',
     // The line under the reply form; the number after it is a call link.
     // The name stands on its own, so the line reads right for any name.

@@ -5,9 +5,9 @@
 import content from './content.js';
 import * as storage from './storage.js';
 import {
-  monthGrid, monthTitle, monthDay, writtenDate, startTime, countdown,
+  monthGrid, monthTitle, writtenDate, startTime, countdown,
   icsText, guestName, fill, LIMITS, validateRsvp, validateWish, cleanWishList, wishKey,
-  thanksText, telHref,
+  thanksText, telHref, replyPrompt, noticeText,
 } from './logic.js';
 
 const T = content.text;
@@ -223,7 +223,7 @@ function renderFirstYear() {
 function setupNotice() {
   if (storage.REPLIES_SENT) return;
   for (const el of document.querySelectorAll('[data-notice]')) {
-    el.textContent = fill(T.notSentYet, vars);
+    el.textContent = noticeText(T, vars);
     el.hidden = false;
   }
 }
@@ -352,9 +352,9 @@ function renderWishes() {
 
 // ---------- 9. RSVP ----------
 function renderRsvp() {
-  const by = content.rsvpBy ? monthDay(content.rsvpBy, W) : '';
-  $('rsvp-prompt').textContent = fill(content.rsvpPrompt || '', { ...vars, date: by });
-  $('rsvp-prompt').hidden = !content.rsvpPrompt;
+  const prompt = replyPrompt({ rsvpBy: content.rsvpBy, withDate: content.rsvpPrompt, withoutDate: content.rsvpPromptNoDate }, W, vars);
+  $('rsvp-prompt').textContent = prompt;
+  $('rsvp-prompt').hidden = !prompt;
 
   // No line without a number; a number that cannot be dialled shows as text.
   const contact = $('contact');

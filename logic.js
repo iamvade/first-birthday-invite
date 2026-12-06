@@ -313,3 +313,18 @@ export function telHref(phone) {
   if (digits.length < 4) return null;
   return `tel:${s.startsWith('+') ? '+' : ''}${digits}`;
 }
+
+// The line under the RSVP heading. With a reply-by date (YEAR-MONTH-DAY)
+// it is `withDate` with {date} as "12-р сарын 16"; with none, `withoutDate`.
+export function replyPrompt({ rsvpBy, withDate, withoutDate }, words, values) {
+  const by = String(rsvpBy ?? '').trim();
+  if (!by) return fill(withoutDate, values);
+  return fill(withDate, { ...values, date: monthDay(by, words) });
+}
+
+// The "not sent yet" line on the forms. It names the contact and the number
+// only when a phone is set; otherwise the line without them.
+export function noticeText(text, values) {
+  const phone = String(values.contactPhone ?? '').trim();
+  return fill(phone ? text.notSentYet : text.notSentYetNoPhone, values);
+}
