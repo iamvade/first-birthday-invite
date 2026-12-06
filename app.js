@@ -7,7 +7,7 @@ import * as storage from './storage.js';
 import {
   monthGrid, monthTitle, writtenDate, startTime, countdown,
   icsText, guestName, fill, LIMITS, validateRsvp,
-  thanksText, telHref, replyPrompt, noticeText,
+  telHref, replyPrompt, noticeText, replyStep, replyView,
 } from './logic.js';
 
 const T = content.text;
@@ -264,37 +264,6 @@ function reveal(el) {
   if (by) window.scrollBy({ top: by, behavior: 'instant' });
 }
 
-// Disables the button while saving; keeps what was typed when saving fails.
-// Resolves with what save() resolved with, or null when the save failed. The button is
-// disabled, so it loses focus: focus moves to the status line instead, which
-// then holds the thank-you or the error. After a save the button stays off,
-// so the same reply is not sent twice; after a failed save it is back on.
-async function submitWith(button, status, save) {
-  const hadFocus = document.activeElement === button;
-  button.disabled = true;
-  status.classList.remove('bad');
-  status.textContent = T.sending;
-  if (hadFocus) reveal(status);
-  let result = null;
-  try {
-    result = (await save()) ?? {};
-    status.textContent = '';
-  } catch {
-    status.classList.add('bad');
-    status.textContent = T.sendFailed;
-    reveal(status);
-  }
-  button.disabled = result !== null;
-  return result;
-}
-
-// Puts the thank-you in the status line and keeps focus there. `updated`
-// comes from the sheet: this reply replaced the guest's earlier one.
-function thank(status, kind, updated) {
-  status.textContent = thanksText(T.thanks, { sent: storage.REPLIES_SENT, updated, kind });
-  reveal(status);
-}
-
 // ---------- 8. RSVP ----------
 function renderRsvp() {
   const prompt = replyPrompt({ rsvpBy: content.rsvpBy, withDate: content.rsvpPrompt, withoutDate: content.rsvpPromptNoDate }, W, vars);
@@ -331,20 +300,38 @@ function renderRsvp() {
   for (const r of form.querySelectorAll('input[name="coming"]')) r.addEventListener('change', sync);
   sync();
 
-  // One reply per answer: after a send the button stays off until the guest
-  // changes something, so a second press does not send the same reply twice.
-  // A change made while the reply is still being sent counts too: the button
-  // comes back on after the save, so the new answer can be sent.
+  // The status line and the send button follow the reply form's state
+  // (replyStep and replyView in logic.js). After a send the button stays off
+  // until the guest changes something, so the same reply is not sent twice;
+  // a change after a send takes the thank-you away and says it is not sent.
+  // The status line takes focus after a send, because the disabled button
+  // loses it; it is not focused on load or while the guest types.
+  const status = $('rsvp-status');
   const send = $('rsvp-send');
-  let sent = false;
-  let saving = false;
-  let changedWhileSaving = false;
-  const changed = () => {
-    if (saving) { changedWhileSaving = true; return; }
-    if (!sent) return;
-    sent = false;
-    send.disabled = false;
+  let state;
+  const step = (event, focus = false) => {
+    state = replyStep(state, event);
+    const v = replyView(state, T, { sent: storage.REPLIES_SENT });
+    // Set only when it changes, so typing does not re-announce the line.
+    if (status.textContent !== v.text) status.textContent = v.text;
+    status.classList.toggle('bad', v.bad);
+    send.disabled = v.disabled;
+    if (focus && v.text) reveal(status);
   };
+
+  // A return visit: the form shows the last reply kept in this browser.
+  const kept = storage.lastReply();
+  if (kept) {
+    const v = kept.value;
+    for (const r of form.querySelectorAll('input[name="coming"]')) r.checked = r.value === (v.coming ? 'yes' : 'no');
+    if (v.coming) {
+      els.adults.value = String(v.adults);
+      els.children.value = String(v.children);
+    }
+    els.name.value = v.name;
+    sync();
+  }
+  step({ type: 'load', stored: kept, repliesSent: storage.REPLIES_SENT });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -360,16 +347,15 @@ function renderRsvp() {
       name: { required: T.errors.name },
     });
     if (!check.ok) return;
-    const status = $('rsvp-status');
-    saving = true;
-    changedWhileSaving = false;
-    const saved = await submitWith(send, status, () => storage.saveRsvp(check.value, { trap: els.trap.value }));
-    saving = false;
-    if (!saved) return;
-    thank(status, check.value.coming ? 'coming' : 'notComing', saved.updated === true);
-    sent = !changedWhileSaving;
-    send.disabled = sent;
+    step({ type: 'send' }, document.activeElement === send);
+    try {
+      const saved = await storage.saveRsvp(check.value, { trap: els.trap.value });
+      step({ type: 'ok', kind: check.value.coming ? 'coming' : 'notComing', updated: saved.updated === true }, true);
+    } catch (err) {
+      step({ type: 'fail', reason: err?.reason }, true);
+    }
   });
+  const changed = () => step({ type: 'change' });
   form.addEventListener('input', changed);
   form.addEventListener('change', changed);
   for (const b of form.querySelectorAll('.step-btn')) b.addEventListener('click', changed);

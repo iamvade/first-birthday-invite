@@ -16,3 +16,15 @@ test('content.js has the thank-you lines for a sent and an updated reply', () =>
     for (const kind of ['coming', 'notComing']) assert.ok(String(content.text.thanks[set]?.[kind] ?? '').trim(), `text.thanks.${set}.${kind}`);
   }
 });
+
+test('content.js has a line for every state of the reply form', () => {
+  for (const key of ['sending', 'sendFailed', 'sendRefused', 'changedNotSent', 'returnSent', 'returnUnsent', 'returnKept']) {
+    assert.ok(String(content.text[key] ?? '').trim(), `text.${key}`);
+  }
+});
+
+test('the refusal line never asks to try again, and no line names a phone number', () => {
+  assert.ok(!/дахин/i.test(content.text.sendRefused), 'a refusal fails again on every try');
+  assert.equal(content.contact.phone, '');
+  for (const key of ['sendFailed', 'sendRefused', 'notSentYetNoPhone']) assert.ok(!/\d{4}/.test(content.text[key]), key);
+});
