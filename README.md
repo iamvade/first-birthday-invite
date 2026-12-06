@@ -28,6 +28,7 @@ Open `content.js` in any text editor. It has one entry per thing on the page, ea
 - `music`: `null` for no music, or a file such as `'music/song.mp3'`. The music button only appears when a file is named, and it stays off until the guest turns it on.
 - `text`: every other word on the page, the Mongolian draft copy below included, and how dates are written (`dateWords`). `{name}` in a text becomes her name.
 - `repliesUrl`: the address of the replies web app, ending in `/exec` (see "Turn on replies"). `''` keeps replies on the guest's phone.
+- `text.sendFailed`, `sendRefused`, `changedNotSent`, `returnSent`, `returnUnsent`, `returnKept`: the reply form's status lines (see the copy table below).
 - `text.thanks`: the thank-you lines after a send. `kept` shows while replies stay on the guest's phone; `sent` once the sheet has saved the reply; `updated` when a guest sends again and their earlier reply is replaced.
 
 Keep the quotes and the commas at line ends.
@@ -57,10 +58,12 @@ npm test
 Runs the `node --test` tests in `test/*.test.js`. There are no dependencies to install.
 
 - `logic.test.js`: the logic in `logic.js`: the month calendar, the written-out date, the countdown, the calendar file, the guest name from the link, the form input limits, the reply prompt, the "not sent yet" line and the thank-you choice.
-- `fallback.test.js`: the cover text in `index.html` matches `content.js`. `content.test.js`: `repliesUrl` is empty or a web app address, and every thank-you line is there.
-- `contract.test.js`: the reply contract. `replies.contract.json` holds sample replies (valid ones, each kind of invalid one, a formula-looking name, an oversized body, the same reply id twice) with the outcome both sides must give. The page's checks (`validateRsvp` in `logic.js`) and the script's (`apps-script/Code.gs`) both run against it.
-- `apps-script.test.js`: the web app's `doPost` with the sheet, the lock and the answers stubbed: the header row, the cap, a busy lock, an error, no `doGet`.
-- `storage.test.js`: `storage.js` over real HTTP against a local stand-in for the web app (`test/support/stand-in.js`, which runs the real `Code.gs`): saved, sent again, refused, slower than the time limit, the redirect, a cut connection, an HTML page instead of the answer.
+- `reply-flow.test.js`: the reply form's states (`replyStep` and `replyView` in `logic.js`): sending, sent, changed after a send or while sending, each kind of failure, and a return visit with a reply the sheet did or did not confirm.
+- `page.test.js`: the tab bar's three tabs, the first-year facts with no month photos, the inert hidden field and the favicon.
+- `fallback.test.js`: the cover text in `index.html` matches `content.js`. `content.test.js`: `repliesUrl` is empty or a web app address, every thank-you and status line is there, the refusal line does not ask to try again, and no phone number is set.
+- `contract.test.js`: the reply contract. `replies.contract.json` holds sample replies (valid ones, each kind of invalid one, a formula-looking name, each invisible character range, bodies of 4096 and 4097 characters, the same reply id twice) with the outcome both sides must give. The page's checks (`validateRsvp` in `logic.js`) and the script's (`apps-script/Code.gs`) both run against it.
+- `apps-script.test.js`: the web app's `doPost` with the sheet, the lock and the answers stubbed: the header row, the cap of 300, a busy lock, an error, no `doGet`, `@OnlyCurrentDoc` and no other Google service named.
+- `storage.test.js`: `storage.js` over real HTTP against a local stand-in for the web app (`test/support/stand-in.js`, which runs the real `Code.gs`): saved, sent again, refused, slower than the time limit, the redirect, a cut connection, an HTML page instead of the answer, the last reply kept for a return visit, a new id for a new name; and with a fake `fetch`: only `{"ok":true}` counts, fixed reason codes, no cookies, the body passes the script's check.
 
 To try the page against the stand-in by hand, run `node test/support/stand-in.js 46710` and put `http://127.0.0.1:46710/exec` in `repliesUrl` for the try only (`npm test` refuses any address that is not a web app address, so it cannot be committed by mistake).
 
@@ -74,51 +77,64 @@ To try the page against the stand-in by hand, run `node test/support/stand-in.js
 
 Replies go to a Google Sheet in your own Google account, through a small Apps Script web app that you deploy once. It takes about ten minutes. Until you do it, the page works and keeps each reply on the guest's phone, and says so.
 
-1. Open <https://sheets.new> while signed in to your Google account. Name the sheet, for example "Сортани 1 нас: хариу".
+Use a personal Google account, not a work or school one: an administrator there may block "Anyone" in step 5, or be able to see the sheet.
+
+1. Open <https://sheets.new> while signed in to your personal Google account. Name the sheet, for example "Сортани 1 нас: хариу".
 2. In the sheet, open **Extensions → Apps Script**.
 3. Delete what is in the editor, paste the whole of [`apps-script/Code.gs`](apps-script/Code.gs), and click **Save** (the disk icon).
 4. Click **Deploy → New deployment**. Next to "Select type", click the gear and choose **Web app**.
 5. Set **Execute as: Me** and **Who has access: Anyone**. It must be "Anyone", not "Anyone with Google account": guests are not signed in.
-6. Click **Deploy**. Google asks you to authorize access: choose your account. It then warns "Google hasn't verified this app"; that is your own script, so click **Advanced → Go to … (unsafe)** and **Allow**. It asks for access to this spreadsheet only, because the script says `@OnlyCurrentDoc`.
-7. Copy the **Web app URL**. It looks like `https://script.google.com/macros/s/AKfycb…/exec` and must end in `/exec`.
-8. Put it in `content.js`, between the quotes of `repliesUrl: ''`, and commit. Or send it to the coordinator to put in.
+6. Click **Deploy**. Google asks you to authorize. Choose your own account. Google then says "Google hasn't verified this app". That is expected: you wrote the script yourself and Google has not reviewed it. Before you go on, read what it asks for. It must say only that it wants to see and manage **spreadsheets this app is installed in** (this one spreadsheet). If it mentions all your spreadsheets, Drive, Gmail, Contacts or Calendar, click **Cancel** and tell the coordinator: the pasted code is not the code in this repository. If it is right, click **Advanced → Go to (project name) (unsafe) → Allow**.
+   To undo it later: open <https://myaccount.google.com/permissions>, choose this script, and click **Remove access**.
+7. Copy the **Web app URL**. It looks like `https://script.google.com/macros/s/AKfycb…/exec` and must end in `/exec`. Put it in `content.js`, between the quotes of `repliesUrl: ''`, and commit, or send it to the coordinator to put in. Then test it on the real sheet, from the published page:
+   1. Send a reply with the name `=1+1 Батаа`. The page should say "Баярлалаа! Таныг хүлээж байна." and the "not sent yet" line should be gone.
+   2. In the sheet, a tab "Replies" appears with a header row and the reply.
+   3. On the same phone, change the name to `=HYPERLINK("https://example.com","x")` and send, then to `+1 -2 @x` and send. A new name makes a row of its own, so there are now three rows.
+   4. Each of the three names must show in the sheet exactly as typed: the same text, with no apostrophe you can see, no link and no number (not `2`, not a blue `x`, not `-1`). If any one does not, stop: do not send the link to guests, and tell the coordinator which name and what the cell shows.
+   5. Keep the name `+1 -2 @x`, change the answer and send again. The page says "Баярлалаа! Хариуг тань шинэчиллээ…", and that row changes; no new row.
+   6. Delete the test rows (right-click the row number → Delete row) before sending the link to guests.
+8. To change the script later: paste the new code, save, then **Deploy → Manage deployments**, click the pencil on your deployment, set **Version: New version**, and **Deploy**. The address stays the same, so `content.js` needs no change. (A "New deployment" would make a new address.)
 
-### Test it
+If the page says "Илгээж чадсангүй…" and no row appears, check step 5, and that the address in `content.js` ends in `/exec`. If the row does appear but the page still says "Илгээж чадсангүй…", the browser could not read the script's answer: replies are being saved, but guests are told to try again (each retry replaces their own row). If it says "Хариуг тань хүлээн авч чадсангүй…", the script refused the reply (most likely the sheet is full: see below). Tell the coordinator which phone and browser.
 
-1. Open the invitation, fill in the reply form with a test name such as `=1+1 test`, and send it. The page should say "Баярлалаа! Таныг хүлээж байна." and the "not sent yet" line should be gone.
-2. In the sheet, a tab "Replies" appears with a header row and your reply. The name must read `=1+1 test` as plain text, not `2`.
-3. Change the answer on the same phone and send again. The page says "Баярлалаа! Хариуг тань шинэчиллээ…", and the same row changes; no new row.
-4. Delete the test row (right-click the row number → Delete row) before sending the link to guests.
+### Look at the sheet before the party
 
-If the page says "Илгээж чадсангүй…" and no row appears, check step 5, and that the address in `content.js` ends in `/exec`. If the row does appear but the page still says "Илгээж чадсангүй…", the browser could not read the script's answer: replies are being saved, but guests are told to try again (each retry replaces their own row). Tell the coordinator which phone and browser.
+Read the replies in Google Sheets itself. If you download a CSV, open it with Google Sheets, not Excel: Excel may run a name such as `=…` as a formula.
 
-### Change the script later
+Keep the Replies tab free of anything else: no notes, totals or blank-id rows below the replies. The script adds each new reply after the last row with anything in it, and every such row counts towards the 300.
 
-Paste the new code, save, then **Deploy → Manage deployments**, click the pencil on your deployment, set **Version: New version**, and **Deploy**. The address stays the same, so `content.js` needs no change. (A "New deployment" would make a new address.)
+Open the sheet the day before the party and on the morning of it. Rows you do not recognise, or close to 300 rows, mean someone is sending to the address who is not a guest: see the last paragraph of "What anyone with the address can and cannot do". At 300 rows, a new guest is told "Хариуг тань хүлээн авч чадсангүй. Бидэнд шууд хэлнэ үү." (We could not take your reply. Please tell us directly.)
+
+Two rows that look like one family twice are yours to merge: delete the one you do not need. This happens when one guest replies from two browsers (a chat app's browser and later Safari, a private window, cleared history), or changes the name they typed.
 
 ### The sheet's columns
 
 | Column | What it is |
 |---|---|
 | Хүлээн авсан (УБ цаг) | When the reply arrived, Ulaanbaatar time. A changed answer shows the time of the change. |
-| Хариуны дугаар | The reply id: one per phone (per browser), so the guest's next answer replaces this row. |
+| Хариуны дугаар | The reply id: one per guest in a browser, so the guest's next answer replaces this row. |
 | Нэр | The name the guest typed. |
 | Хариу | "Ирнэ" (coming) or "Ирж чадахгүй" (cannot come). |
 | Том хүн | Adults, 0 to 20. 0 when not coming. |
 | Хүүхэд | Children, 0 to 20. 0 when not coming. |
 
-You can sort, colour or add columns to the right; keep the first two columns as they are, because the script finds a guest's row by the reply id in column B. Two guests who reply from the same phone share one row, the later answer replacing the earlier one.
+You can sort, colour or add columns to the right; keep the first two columns as they are, because the script finds a guest's row by the reply id in column B. When a second person replies from the same phone under another name, the page gives them a new reply id, so they get a row of their own instead of replacing the first person's.
 
 ### What anyone with the address can and cannot do
 
-The address is in `content.js`, and the repository and the page are public, so anyone can find it. With it, a person can:
+The address is not a secret. It is in `content.js`, and the repository and the page are public, so anyone can find it. With it, a person can:
 
-- add a reply row, which the script checks exactly as the page does, or replace a row whose reply id they know (the id is never shown on the page or in any answer);
+- add a reply row, which the script checks exactly as the page does, or replace a row whose reply id they know (the id is 32 random hex digits, never shown on the page or in any answer);
 - add rows only up to 300 in all; after that the script answers "full" to new ids (a guest can still change their answer). Bodies over 4 KB, a filled hidden field and anything that is not a reply are refused.
 
-They cannot read the sheet or any reply: the script has no `doGet`, and its only answers are `{"ok":true}` (with `"updated"`) or `{"ok":false,"reason":"…"}`. The sheet itself stays private to your account. Text from guests is written as plain text, so a name such as `=IMPORTDATA(…)` is never run as a formula.
+They cannot read the sheet or any reply: the script has no `doGet`, and its only answers are `{"ok":true}` (with `"updated"`) or `{"ok":false,"reason":"…"}`. The sheet itself stays private to your account. Text from guests is written with a leading apostrophe, so that Sheets keeps it as plain text and a name such as `=IMPORTDATA(…)` is not run as a formula; step 7 checks this on your real sheet.
 
 If rows from strangers ever show up, delete them, and in Apps Script deploy a new deployment (a new address) and put the new address in `content.js`; the old address then stops writing once you archive the old deployment in **Manage deployments**.
+
+### Known limits
+
+- A reply that took longer than 25 seconds is shown as not sent, but Google may still write it. If the guest then corrects the answer and sends again, and the slow first request lands after the second one, the row keeps the older answer. This needs a very slow connection twice in a row; it is left as is.
+- A reply sent from two browsers on one phone (for example a chat app's browser and then Safari) makes two rows; see "Look at the sheet before the party".
 
 ## Sections
 
@@ -144,6 +160,12 @@ If rows from strangers ever show up, delete them, and in Apps Script deploy a ne
 | RSVP prompt with a date | Хариугаа {date} хүртэл өгнө үү. | Please reply by {date}. |
 | Kids welcome | Хүүхдүүдээ дагуулаад ирээрэй | Bring your children |
 | Sign-off | Хүндэтгэсэн: [the parents' names] | Respectfully, father and mother |
+| Could not send (a retry may work) | Илгээж чадсангүй. Бичсэн зүйл тань хэвээр байна. Интернэтээ шалгаад дахин дарна уу. Хэд дахин оролдсон ч бүтэхгүй бол бидэнд шууд хэлнэ үү. | Could not send. What you wrote is still here. Check your internet and press again. If it still fails after several tries, tell us directly. |
+| Refused (a retry will not work) | Хариуг тань хүлээн авч чадсангүй. Бидэнд шууд хэлнэ үү. | We could not take your reply. Please tell us directly. |
+| Changed after sending | Өөрчлөлтөө илгээнэ үү. | Send your change. |
+| Back, reply saved | Таны хариу хадгалагдсан байна. Өөрчлөх бол доорх хэсгийг засаад дахин илгээнэ үү. | Your reply is saved. To change it, edit the form below and send again. |
+| Back, reply not sent | Таны хариу бидэнд хараахан илгээгдээгүй байна. Доорх товчийг дарж илгээнэ үү. | Your reply has not reached us yet. Press the button below to send it. |
+| Back, replies kept on the phone | Таны хариу энэ утсанд хадгалагдсан байна, бидэнд одоохондоо илгээгдээгүй. | Your reply is kept on this phone and has not been sent to us yet. |
 
 Verse:
 
