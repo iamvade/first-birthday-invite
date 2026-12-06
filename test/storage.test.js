@@ -25,7 +25,7 @@ test('with no address, replies stay in the browser and the page says so', async 
   assert.equal(replies.sent, false);
   const saved = await replies.saveRsvp(coming);
   assert.equal(saved.name, 'Батаа');
-  assert.equal(JSON.parse(store.map.get('invite.rsvp')).name, 'Батаа');
+  assert.equal(replies.lastReply().value.name, 'Батаа');
 });
 
 test('a reply the script saved resolves, and its row is in the sheet', async () => {
@@ -122,4 +122,125 @@ test('an invalid reply is refused before anything is sent', async () => {
   const from = standIn.log.length;
   await assert.rejects(makeReplies({ url: standIn.url(), store: memoryStore() }).saveRsvp({ coming: 'yes', adults: 0, name: 'Б' }), { reason: 'invalid' });
   assert.equal(standIn.log.length, from);
+});
+
+// ---------- the last reply, kept in the browser ----------
+
+test('a reply the sheet saved is kept as sent, and a return visit finds it', async () => {
+  const store = memoryStore();
+  await makeReplies({ url: standIn.url(), store }).saveRsvp({ ...coming, name: 'Буцаж' });
+  assert.deepEqual(makeReplies({ url: standIn.url(), store }).lastReply(), { status: 'sent', value: { coming: true, adults: 2, children: 1, name: 'Буцаж' } });
+});
+
+test('a reply the sheet never confirmed is kept as unsent', async () => {
+  const store = memoryStore();
+  await assert.rejects(makeReplies({ url: standIn.url('drop'), store }).saveRsvp({ ...coming, name: 'Тасарсан' }));
+  assert.deepEqual(makeReplies({ url: standIn.url(), store }).lastReply(), { status: 'unsent', value: { coming: true, adults: 2, children: 1, name: 'Тасарсан' } });
+});
+
+test('with no address the reply is kept as kept', async () => {
+  const store = memoryStore();
+  await makeReplies({ url: '', store }).saveRsvp(coming);
+  assert.equal(makeReplies({ url: '', store }).lastReply().status, 'kept');
+});
+
+test('nothing kept, a broken record or blocked storage gives no last reply', () => {
+  assert.equal(makeReplies({ url: '', store: memoryStore() }).lastReply(), null);
+  const bad = memoryStore();
+  bad.setItem('invite.rsvp', '{not json');
+  assert.equal(makeReplies({ url: '', store: bad }).lastReply(), null);
+  const odd = memoryStore();
+  odd.setItem('invite.rsvp', JSON.stringify({ status: 'sent', value: { coming: 'yes', adults: 99, name: 'x' } }));
+  assert.equal(makeReplies({ url: '', store: odd }).lastReply(), null, 'a record that is not a valid reply');
+  assert.equal(makeReplies({ url: '', store: brokenStore }).lastReply(), null);
+});
+
+test('a record from before this change (no status) reads as unsent', () => {
+  const store = memoryStore();
+  store.setItem('invite.rsvp', JSON.stringify({ coming: true, adults: 1, children: 0, name: 'Хуучин', savedAt: '2026-12-01T00:00:00Z' }));
+  assert.deepEqual(makeReplies({ url: standIn.url(), store }).lastReply(), { status: 'unsent', value: { coming: true, adults: 1, children: 0, name: 'Хуучин' } });
+});
+
+// ---------- two people, one phone ----------
+
+test('a second name from the same browser gets its own row, not "updated"', async () => {
+  const store = memoryStore();
+  const replies = makeReplies({ url: standIn.url(), store });
+  await replies.saveRsvp({ ...coming, name: 'Эхний Зочин' });
+  const id = store.map.get('invite.replyId');
+  const second = await replies.saveRsvp({ ...coming, name: 'Хоёр дахь' });
+  assert.equal(second.updated, false);
+  assert.notEqual(store.map.get('invite.replyId'), id);
+  assert.equal(rowsWith('Эхний Зочин').length, 1);
+  assert.equal(rowsWith('Хоёр дахь').length, 1);
+});
+
+test('the same name with other capitals or spaces is the same guest', async () => {
+  const store = memoryStore();
+  await makeReplies({ url: standIn.url(), store }).saveRsvp({ ...coming, name: 'Том Үсэг' });
+  const again = await makeReplies({ url: standIn.url(), store }).saveRsvp({ coming: 'no', name: '  том   үсэг ' });
+  assert.equal(again.updated, true);
+});
+
+test('the name counts from the moment it is sent, even when the answer never comes back', async () => {
+  const store = memoryStore();
+  await assert.rejects(makeReplies({ url: `${standIn.url('slow')}?ms=300`, store, timeoutMs: 50 }).saveRsvp({ ...coming, name: 'Удаан Нэг' }), { reason: 'timeout' });
+  await new Promise((r) => setTimeout(r, 500)); // the first reply lands in the sheet after all
+  const second = await makeReplies({ url: standIn.url(), store }).saveRsvp({ ...coming, name: 'Дараагийн' });
+  assert.equal(second.updated, false);
+  assert.equal(rowsWith('Удаан Нэг').length, 1);
+  assert.equal(rowsWith('Дараагийн').length, 1);
+});
+
+// ---------- what the page makes of the answer (a fake fetch) ----------
+
+// A fetch that records what it was asked and answers with `text`.
+function fakeFetch(text, status = 200) {
+  const calls = [];
+  const fn = async (url, init) => { calls.push({ url, init }); return new Response(text, { status }); };
+  return Object.assign(fn, { calls });
+}
+const fake = (text) => makeReplies({ url: 'https://example.invalid/exec', store: memoryStore(), fetch: fakeFetch(text) });
+
+test('only {"ok":true} counts as saved; any other JSON is refused', async () => {
+  for (const text of ['{}', '{"ok":"true"}', '{"ok":null}', '{"ok":1}', '{"updated":true}', '{"ok":"yes"}']) {
+    await assert.rejects(fake(text).saveRsvp(coming), { reason: 'refused' }, text);
+  }
+  assert.equal((await fake('{"ok":true}').saveRsvp(coming)).updated, false);
+});
+
+test('the reason passed on is one of the fixed codes; anything else from the answer is "refused"', async () => {
+  for (const reason of ['full', 'trap', 'bad_id', 'invalid', 'too_big', 'bad_json', 'busy', 'error']) {
+    await assert.rejects(fake(JSON.stringify({ ok: false, reason })).saveRsvp(coming), { reason }, reason);
+  }
+  for (const reason of ['<b>hi</b>', 'network', 'toString', 'Full', 42, null]) {
+    const err = await fake(JSON.stringify({ ok: false, reason })).saveRsvp(coming).catch((e) => e);
+    assert.equal(err.reason, 'refused', String(reason));
+    assert.ok(!String(err.message).includes('<b>'), 'nothing from the answer in the message');
+  }
+});
+
+test('the request goes without cookies, follows the redirect and is not cached', async () => {
+  const f = fakeFetch('{"ok":true}');
+  await makeReplies({ url: 'https://example.invalid/exec', store: memoryStore(), fetch: f }).saveRsvp(coming);
+  const { init } = f.calls[0];
+  assert.equal(init.method, 'POST');
+  assert.equal(init.credentials, 'omit');
+  assert.equal(init.redirect, 'follow');
+  assert.equal(init.cache, 'no-store');
+  assert.equal(typeof init.body, 'string', 'a string body is sent as text/plain, with no preflight');
+});
+
+test('the body the page builds passes the script\'s own check, field for field', async () => {
+  const { loadCodeGs } = await import('./support/apps-script.js');
+  const { gs } = loadCodeGs();
+  for (const rsvp of [coming, { coming: 'no', name: '  Үгүй ' }, { coming: 'yes', adults: 0, children: 20, name: '=1+1 Батаа' }]) {
+    const f = fakeFetch('{"ok":true}');
+    const saved = await makeReplies({ url: 'https://example.invalid/exec', store: memoryStore(), fetch: f }).saveRsvp(rsvp);
+    const r = JSON.parse(JSON.stringify(gs.checkReply_(f.calls[0].init.body)));
+    assert.equal(r.ok, true, JSON.stringify(r));
+    const { id, ...value } = r.value;
+    assert.match(id, /^[0-9a-f]{32}$/);
+    assert.deepEqual(value, { coming: saved.coming, adults: saved.adults, children: saved.children, name: saved.name });
+  }
 });
