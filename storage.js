@@ -6,6 +6,8 @@
 //   lastReply()               → the last reply kept in this browser,
 //                               { status: 'sent' | 'unsent' | 'kept', value },
 //                               or null; a return visit fills the form from it
+//   newGuest(name)            → true when a send under this name would make
+//                               a new row, not change the one sent last
 //   REPLIES_SENT              → true when replies go to the family's sheet;
 //                               false while they stay on the guest's device,
 //                               and the page then shows the "not sent yet" line
@@ -19,7 +21,7 @@
 // With no address, the reply is kept in this browser only.
 
 import content from './content.js';
-import { validateRsvp } from './logic.js';
+import { validateRsvp, sameName } from './logic.js';
 
 // How long to wait for the sheet. Apps Script can take several seconds to
 // wake up; a reply that arrives after the page gave up is still safe,
@@ -52,9 +54,9 @@ function newId() {
 // under, so a guest who changes their answer replaces their own row. When
 // the next send carries another name (another person on the same phone),
 // it gets a new id and a row of its own instead of overwriting the first.
-// The same name with other capitals or spaces is the same guest. When
-// storage is blocked, the id and name live for this visit only.
-const fold = (name) => String(name ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+// The same name with other capitals or spaces is the same guest (sameName
+// in logic.js). When storage is blocked, the id and name live for this
+// visit only.
 
 function idKeeper(store) {
   let id = null;
@@ -68,8 +70,10 @@ function idKeeper(store) {
   } catch {
     // Blocked storage: a fresh id for this visit.
   }
-  return (sendName) => {
-    if (!id || (name !== null && fold(name) !== fold(sendName))) id = newId();
+  // Would a send under this name get a new id, after an earlier send?
+  const isNew = (sendName) => Boolean(id) && name !== null && !sameName(name, sendName);
+  const next = (sendName) => {
+    if (!id || isNew(sendName)) id = newId();
     name = sendName;
     try {
       store?.setItem(ID_KEY, id);
@@ -77,6 +81,7 @@ function idKeeper(store) {
     } catch { /* kept for this visit only */ }
     return id;
   };
+  return { next, isNew };
 }
 
 // The last reply, kept so a return visit can show it. status is 'sent' once
@@ -155,14 +160,19 @@ export function makeReplies({ url, store, timeoutMs = TIME_LIMIT_MS, fetch: fetc
       keep(store, v, 'kept');
       return { ...v, updated: false };
     }
-    const body = { id: replyId(v.name), coming: v.coming ? 'yes' : 'no', adults: v.adults, children: v.children, name: v.name, trap: String(trap ?? '') };
+    const body = { id: replyId.next(v.name), coming: v.coming ? 'yes' : 'no', adults: v.adults, children: v.children, name: v.name, trap: String(trap ?? '') };
     keep(store, v, 'unsent');
     const { updated } = await post(fetchFn, address, body, timeoutMs);
     keep(store, v, 'sent');
     return { ...v, updated };
   }
 
-  return { sent: address !== '', saveRsvp, lastReply: () => readKept(store) };
+  // True when a send under `name` would make a new row (another guest on
+  // this phone) instead of replacing the row sent last. An empty name is no
+  // name yet; with no address there are no rows.
+  const newGuest = (name) => address !== '' && validateRsvp({ coming: 'no', name }).ok && replyId.isNew(name);
+
+  return { sent: address !== '', saveRsvp, lastReply: () => readKept(store), newGuest };
 }
 
 function browserStore() {
@@ -178,3 +188,4 @@ const replies = makeReplies({ url: content.repliesUrl, store: browserStore() });
 export const REPLIES_SENT = replies.sent;
 export const saveRsvp = replies.saveRsvp;
 export const lastReply = replies.lastReply;
+export const newGuest = replies.newGuest;

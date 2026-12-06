@@ -28,7 +28,7 @@ Open `content.js` in any text editor. It has one entry per thing on the page, ea
 - `music`: `null` for no music, or a file such as `'music/song.mp3'`. The music button only appears when a file is named, and it stays off until the guest turns it on.
 - `text`: every other word on the page, the Mongolian draft copy below included, and how dates are written (`dateWords`). `{name}` in a text becomes her name.
 - `repliesUrl`: the address of the replies web app, ending in `/exec` (see "Turn on replies"). `''` keeps replies on the guest's phone.
-- `text.sendFailed`, `sendRefused`, `changedNotSent`, `returnSent`, `returnUnsent`, `returnNotSent`, `returnKept`: the reply form's status lines (see the copy table below).
+- `text.sendFailed`, `sendRefused`, `changedNotSent`, `otherName`, `returnSent`, `returnUnsent`, `returnNotSent`, `returnKept`: the reply form's status lines (see the copy table below).
 - `text.thanks`: the thank-you lines after a send. `kept` shows while replies stay on the guest's phone; `sent` once the sheet has saved the reply; `updated` when a guest sends again and their earlier reply is replaced.
 
 Keep the quotes and the commas at line ends.
@@ -58,12 +58,12 @@ npm test
 Runs the `node --test` tests in `test/*.test.js`. There are no dependencies to install.
 
 - `logic.test.js`: the logic in `logic.js`: the month calendar, the written-out date, the countdown, the calendar file, the guest name from the link, the form input limits, the reply prompt, the "not sent yet" line and the thank-you choice.
-- `reply-flow.test.js`: the reply form's states (`replyStep` and `replyView` in `logic.js`): sending, sent, changed after a send or while sending, each kind of failure, and a return visit with a reply the sheet confirmed, one whose answer never came, and one kept before replies were turned on.
+- `reply-flow.test.js`: the reply form's states (`replyStep` and `replyView` in `logic.js`): sending, sent, changed after a send or while sending, another name typed after a send, each kind of failure, and a return visit with a reply the sheet confirmed, one whose answer never came, and one kept before replies were turned on.
 - `page.test.js`: the tab bar's three tabs, the first-year facts with no month photos, the inert hidden field and the favicon.
 - `fallback.test.js`: the cover text in `index.html` matches `content.js`. `content.test.js`: `repliesUrl` is empty or a web app address, every thank-you and status line is there, the refusal line does not ask to try again, and no phone number is set.
 - `contract.test.js`: the reply contract. `replies.contract.json` holds sample replies (valid ones, each kind of invalid one, a formula-looking name, each invisible character range, bodies of 4096 and 4097 characters, the same reply id twice) with the outcome both sides must give. The page's checks (`validateRsvp` in `logic.js`) and the script's (`apps-script/Code.gs`) both run against it.
 - `apps-script.test.js`: the web app's `doPost` with the sheet, the lock and the answers stubbed: the header row, the cap of 300, a busy lock, an error, no `doGet`, `@OnlyCurrentDoc` and no other Google service named.
-- `storage.test.js`: `storage.js` over real HTTP against a local stand-in for the web app (`test/support/stand-in.js`, which runs the real `Code.gs`): saved, sent again, refused, slower than the time limit, the redirect, a cut connection, an HTML page instead of the answer, the last reply kept for a return visit, a new id for a new name; and with a fake `fetch`: only `{"ok":true}` counts, fixed reason codes, no cookies, the body passes the script's check.
+- `storage.test.js`: `storage.js` over real HTTP against a local stand-in for the web app (`test/support/stand-in.js`, which runs the real `Code.gs`): saved, sent again, refused, slower than the time limit, the redirect, a cut connection, an HTML page instead of the answer, the last reply kept for a return visit, a new id for a new name and `newGuest`, which says so before the send; and with a fake `fetch`: only `{"ok":true}` counts, fixed reason codes, no cookies, the body passes the script's check.
 
 To try the page against the stand-in by hand, run `node test/support/stand-in.js 46710` and put `http://127.0.0.1:46710/exec` in `repliesUrl` for the try only (`npm test` refuses any address that is not a web app address, so it cannot be committed by mistake).
 
@@ -118,7 +118,7 @@ Two rows that look like one family twice are yours to merge: delete the one you 
 | Том хүн | Adults, 0 to 20. 0 when not coming. |
 | Хүүхэд | Children, 0 to 20. 0 when not coming. |
 
-You can sort, colour or add columns to the right; keep the first two columns as they are, because the script finds a guest's row by the reply id in column B. When a second person replies from the same phone under another name, the page gives them a new reply id, so they get a row of their own instead of replacing the first person's.
+You can sort, colour or add columns to the right; keep the first two columns as they are, because the script finds a guest's row by the reply id in column B. When a second person replies from the same phone under another name, the page gives them a new reply id, so they get a row of their own instead of replacing the first person's. As soon as they type the other name, the page says "Өөр нэрээр илгээвэл шинэ хариу болно." (sending under another name makes a new reply). A link made for another name (`?to=`) opens with that name and an empty reply, not with the reply kept on the phone.
 
 ### What anyone with the address can and cannot do
 
@@ -163,6 +163,7 @@ If rows from strangers ever show up, delete them, and in Apps Script deploy a ne
 | Could not send (a retry may work) | Илгээж чадсангүй. Бичсэн зүйл тань хэвээр байна. Интернэтээ шалгаад дахин дарна уу. Хэд дахин оролдсон ч бүтэхгүй бол бидэнд шууд хэлнэ үү. | Could not send. What you wrote is still here. Check your internet and press again. If it still fails after several tries, tell us directly. |
 | Refused (a retry will not work) | Хариуг тань хүлээн авч чадсангүй. Бидэнд шууд хэлнэ үү. | We could not take your reply. Please tell us directly. |
 | Changed after sending | Өөрчлөлтөө илгээнэ үү. | Send your change. |
+| Another name typed after sending | Өөр нэрээр илгээвэл шинэ хариу болно. | Sending under another name makes a new reply. |
 | Back, reply saved | Таны хариу хадгалагдсан байна. Өөрчлөх бол доорх хэсгийг засаад дахин илгээнэ үү. | Your reply is saved. To change it, edit the form below and send again. |
 | Back, answer to a send never came | Таны хариу бидэнд хүрсэн эсэх баттай биш байна. Доорх товчийг дарж дахин илгээнэ үү. | We are not sure your reply reached us. Press the button below to send it again. |
 | Back, kept before replies were turned on | Таны хариу бидэнд хараахан илгээгдээгүй байна. Доорх товчийг дарж илгээнэ үү. | Your reply has not reached us yet. Press the button below to send it. |

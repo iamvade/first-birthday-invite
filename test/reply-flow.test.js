@@ -3,7 +3,7 @@
 // guest can take. app.js only feeds events in and shows what comes out.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { replyStep, replyView } from '../logic.js';
+import { replyStep, replyView, sameName, keptForLink } from '../logic.js';
 
 // Words of our own, so a test fails if the code stops using the ones given.
 const T = {
@@ -11,6 +11,7 @@ const T = {
   sendFailed: 'FAILED-RETRY',
   sendRefused: 'REFUSED',
   changedNotSent: 'CHANGED',
+  otherName: 'OTHER-NAME',
   returnSent: 'BACK-SENT',
   returnKept: 'BACK-KEPT',
   returnUnsent: 'BACK-UNSURE',
@@ -107,4 +108,36 @@ test('a first visit with nothing kept is a fresh form', () => {
 test('a send from a return visit thanks as any send does', () => {
   const s = [{ type: 'change' }, { type: 'send' }, { type: 'ok', kind: 'coming', updated: false }].reduce(replyStep, load({ status: 'sent' }));
   assert.deepEqual(view(s), { text: 'SENT-C', bad: false, disabled: true });
+});
+
+// ---------- another name on the same phone ----------
+
+test('after a send, a change to another name says it will be a new reply; back to the kept name, the plain changed line', () => {
+  const sent = run([{ type: 'send' }, { type: 'ok', kind: 'coming', updated: false }]);
+  const other = replyStep(sent, { type: 'change', otherName: true });
+  assert.deepEqual(view(other), { text: 'OTHER-NAME', bad: false, disabled: false });
+  assert.deepEqual(view(replyStep(other, { type: 'change', otherName: false })), { text: 'CHANGED', bad: false, disabled: false });
+  assert.deepEqual(view(replyStep(load({ status: 'sent' }), { type: 'change', otherName: true })), { text: 'OTHER-NAME', bad: false, disabled: false }, 'on a return visit');
+});
+
+test('a name changed while sending: once the send ends, it says the other name will be a new reply', () => {
+  const s = run([{ type: 'send' }, { type: 'change', otherName: true }]);
+  assert.deepEqual(view(replyStep(s, { type: 'ok', kind: 'coming', updated: false, otherName: true })), { text: 'OTHER-NAME', bad: false, disabled: false });
+});
+
+// ---------- the link's name against the kept reply ----------
+
+test('the same name, whatever the capitals and spaces, is the same guest', () => {
+  assert.equal(sameName('Том Үсэг', '  том   үсэг '), true);
+  assert.equal(sameName('Bat', 'BAT'), true);
+  assert.equal(sameName('Батаа', 'Нямаа'), false);
+  assert.equal(sameName('Номин', 'Номин​'), true, 'cleaned the way a sent name is');
+});
+
+test('a link for another name does not open on the kept reply; the same name or no name in the link does', () => {
+  const kept = { status: 'sent', value: { coming: true, adults: 1, children: 0, name: 'Батаа' } };
+  assert.equal(keptForLink(kept, 'Нямаа'), null);
+  assert.equal(keptForLink(kept, 'батаа'), kept);
+  assert.equal(keptForLink(kept, null), kept);
+  assert.equal(keptForLink(null, 'Нямаа'), null);
 });

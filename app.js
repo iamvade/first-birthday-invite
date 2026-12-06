@@ -6,7 +6,7 @@ import content from './content.js';
 import * as storage from './storage.js';
 import {
   monthGrid, monthTitle, writtenDate, startTime, countdown,
-  icsText, guestName, fill, LIMITS, validateRsvp,
+  icsText, guestName, fill, LIMITS, validateRsvp, keptForLink,
   telHref, replyPrompt, noticeText, replyStep, replyView,
 } from './logic.js';
 
@@ -319,8 +319,9 @@ function renderRsvp() {
     if (focus && v.text) reveal(status);
   };
 
-  // A return visit: the form shows the last reply kept in this browser.
-  const kept = storage.lastReply();
+  // A return visit: the form shows the last reply kept in this browser,
+  // unless the link names another guest (then it opens as a first visit).
+  const kept = keptForLink(storage.lastReply(), guest);
   if (kept) {
     const v = kept.value;
     for (const r of form.querySelectorAll('input[name="coming"]')) r.checked = r.value === (v.coming ? 'yes' : 'no');
@@ -350,12 +351,12 @@ function renderRsvp() {
     step({ type: 'send' }, document.activeElement === send);
     try {
       const saved = await storage.saveRsvp(check.value, { trap: els.trap.value });
-      step({ type: 'ok', kind: check.value.coming ? 'coming' : 'notComing', updated: saved.updated === true }, true);
+      step({ type: 'ok', kind: check.value.coming ? 'coming' : 'notComing', updated: saved.updated === true, otherName: storage.newGuest(els.name.value) }, true);
     } catch (err) {
       step({ type: 'fail', reason: err?.reason }, true);
     }
   });
-  const changed = () => step({ type: 'change' });
+  const changed = () => step({ type: 'change', otherName: storage.newGuest(els.name.value) });
   form.addEventListener('input', changed);
   form.addEventListener('change', changed);
   for (const b of form.querySelectorAll('.step-btn')) b.addEventListener('click', changed);

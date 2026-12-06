@@ -18,7 +18,7 @@ test('content.js has the thank-you lines for a sent and an updated reply', () =>
 });
 
 test('content.js has a line for every state of the reply form', () => {
-  for (const key of ['sending', 'sendFailed', 'sendRefused', 'changedNotSent', 'returnSent', 'returnUnsent', 'returnNotSent', 'returnKept']) {
+  for (const key of ['sending', 'sendFailed', 'sendRefused', 'changedNotSent', 'otherName', 'returnSent', 'returnUnsent', 'returnNotSent', 'returnKept']) {
     assert.ok(String(content.text[key] ?? '').trim(), `text.${key}`);
   }
 });

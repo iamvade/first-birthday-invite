@@ -221,6 +221,21 @@ export function guestName(search) {
   return name || null;
 }
 
+// Two names belong to the same guest when they match once cleaned the way a
+// sent name is, with capitals and spaces ignored. The reply id (storage.js),
+// the "new reply" hint and the link's name all use this one comparison.
+const foldName = (name) => cleanText(name, LIMITS.name).toLowerCase();
+export function sameName(a, b) {
+  return foldName(a) === foldName(b);
+}
+
+// The reply kept in this browser, unless the link names someone else: a
+// link for another guest opens as a first visit, with the link's name.
+export function keptForLink(kept, guest) {
+  if (!kept) return null;
+  return guest && !sameName(guest, kept.value?.name) ? null : kept;
+}
+
 function count(value) {
   if (value === '' || value === null || value === undefined) return 0;
   const n = typeof value === 'number' ? value : Number(String(value).trim());
@@ -305,9 +320,12 @@ export const RETRY_REASONS = ['network', 'timeout', 'unreadable', 'busy', 'error
 //                     last reply kept in this browser ({ status: 'sent' |
 //                     'kept' | 'unsent' }) or null
 //   { type: 'send' }  the guest pressed send and the form was valid
-//   { type: 'ok', kind, updated }  saved; kind 'coming' or 'notComing'
+//   { type: 'ok', kind, updated, otherName }  saved; kind 'coming' or
+//                     'notComing'
 //   { type: 'fail', reason }  not saved; reason is storage.js's fixed code
-//   { type: 'change' }  the guest changed anything in the form
+//   { type: 'change', otherName }  the guest changed anything in the form
+// otherName is true when the name in the form would make a new reply (a new
+// row) rather than change the one sent last (storage.js newGuest).
 // Phases: idle, sending, sent, changed (after a send, not sent yet),
 // failed, back (a return visit with a reply kept in this browser).
 export function replyStep(state = { phase: 'idle' }, event = {}) {
@@ -325,14 +343,14 @@ export function replyStep(state = { phase: 'idle' }, event = {}) {
     case 'send':
       return { phase: 'sending', changedWhileSending: false };
     case 'ok':
-      if (state.changedWhileSending) return { phase: 'changed' };
+      if (state.changedWhileSending) return { phase: 'changed', otherName: event.otherName === true };
       return { phase: 'sent', kind: event.kind, updated: event.updated === true };
     case 'fail':
       return { phase: 'failed', retry: RETRY_REASONS.includes(event.reason) };
     case 'change':
       if (state.phase === 'sending') return { ...state, changedWhileSending: true };
-      if (state.phase === 'sent' || state.phase === 'changed') return { phase: 'changed' };
-      if (state.phase === 'back' && (state.saved === 'sent' || state.saved === 'kept')) return { phase: 'changed' };
+      if (state.phase === 'sent' || state.phase === 'changed') return { phase: 'changed', otherName: event.otherName === true };
+      if (state.phase === 'back' && (state.saved === 'sent' || state.saved === 'kept')) return { phase: 'changed', otherName: event.otherName === true };
       return state;
     default:
       return state;
@@ -348,7 +366,7 @@ export function replyView(state, T, { sent }) {
     case 'sent':
       return { text: thanksText(T.thanks, { sent, updated: state.updated, kind: state.kind }), bad: false, disabled: true };
     case 'changed':
-      return { text: T.changedNotSent, bad: false, disabled: false };
+      return { text: state.otherName ? T.otherName : T.changedNotSent, bad: false, disabled: false };
     case 'back':
       if (state.saved === 'unsure') return { text: T.returnUnsent, bad: false, disabled: false };
       if (state.saved === 'notSent') return { text: T.returnNotSent, bad: false, disabled: false };

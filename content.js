@@ -183,6 +183,9 @@ export default {
     sendRefused: 'Хариуг тань хүлээн авч чадсангүй. Бидэнд шууд хэлнэ үү.',
     // The guest changed the form after sending: the change is not sent yet.
     changedNotSent: 'Өөрчлөлтөө илгээнэ үү.',
+    // In place of changedNotSent when the name typed is not the one sent
+    // last from this phone: sending makes a new reply, not a change.
+    otherName: 'Өөр нэрээр илгээвэл шинэ хариу болно.',
     // On a return visit, above the form filled with the last reply.
     // returnSent: the sheet saved it; returnUnsent: a send was made but its
     // answer never came, so the sheet may or may not have it; returnNotSent:
