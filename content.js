@@ -91,6 +91,9 @@ export default {
     greetingNoName: 'Танд урилга ирлээ',
     turnsOne: '1 НАС ХҮРЛЭЭ',
     open: 'Урилга нээх',
+    // Shown in the photo boxes until the photos are in the photos folder.
+    coverPhoto: 'Нүүр зураг',
+    widePhoto: 'Өргөн зураг',
 
     photoTitle: 'НЭГ НАСНЫ ОЙ',
     invitation:

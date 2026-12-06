@@ -76,7 +76,7 @@ function renderCover() {
     greeting.textContent = T.greetingNoName;
   }
   photoSlot($('cover-photo'), content.photos?.cover, {
-    label: 'Нүүр зураг', alt: content.name, eager: true,
+    label: T.coverPhoto, alt: content.name, eager: true,
     icon: svgIcon(['M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z', 'M9 13h.01M15 13h.01', 'M9.5 16a3.5 3.5 0 0 0 5 0'], 48),
   });
   $('cover-name').textContent = content.name;
@@ -101,7 +101,7 @@ function openInvite() {
 // ---------- 2. invitation ----------
 function renderInvitation() {
   photoSlot($('wide-photo'), content.photos?.wide, {
-    label: 'Өргөн зураг', alt: '',
+    label: T.widePhoto, alt: '',
     icon: svgIcon(['M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z', 'M4 17l5-4 4 3 3-2 4 3'], 34),
   });
   $('invitation-line').textContent = fill(T.invitation, vars);
@@ -227,16 +227,19 @@ function showErrors(form, prefix, errors, messages = {}) {
 }
 
 // Disables the button while saving; keeps what was typed when saving fails.
+// Resolves true when saved, false when the save failed.
 async function submitWith(button, status, save) {
   button.disabled = true;
   status.classList.remove('bad');
   status.textContent = T.sending;
   try {
-    return await save();
+    await save();
+    status.textContent = '';
+    return true;
   } catch {
     status.classList.add('bad');
     status.textContent = T.sendFailed;
-    return null;
+    return false;
   } finally {
     button.disabled = false;
   }
@@ -254,14 +257,9 @@ function wishItem(w) {
   return h('li', { class: 'card' }, h('p', {}, `“${w.text}”`), h('small', {}, w.name));
 }
 
-async function renderWishes() {
+function renderWishes() {
   const list = $('wish-list');
   for (const w of content.wishes || []) list.append(wishItem(w));
-  try {
-    for (const w of await storage.listWishes()) list.append(wishItem(w));
-  } catch {
-    // Saved wishes could not be read; the examples still show.
-  }
 
   const form = $('wish-form');
   form.elements.name.maxLength = LIMITS.name;
@@ -273,13 +271,17 @@ async function renderWishes() {
     showErrors(form, 'wish', check.ok ? {} : check.errors);
     if (!check.ok) return;
     const status = $('wish-status');
-    const saved = await submitWith($('wish-send'), status, () => storage.saveWish(check.value));
-    if (!saved) return;
-    list.append(wishItem(saved));
+    if (!(await submitWith($('wish-send'), status, () => storage.saveWish(check.value)))) return;
+    list.append(wishItem(check.value));
     form.reset();
     form.elements.text.dispatchEvent(new Event('input'));
     status.textContent = T.wishThanks;
   });
+
+  // Saved wishes load in the background; the form works meanwhile.
+  storage.listWishes()
+    .then((saved) => { for (const w of saved || []) list.append(wishItem(w)); })
+    .catch(() => { /* Saved wishes could not be read; the examples still show. */ });
 }
 
 // ---------- 9. RSVP ----------
@@ -322,9 +324,8 @@ function renderRsvp() {
     showErrors(form, 'rsvp', check.ok ? {} : check.errors, { coming: { required: T.errors.choose } });
     if (!check.ok) return;
     const status = $('rsvp-status');
-    const saved = await submitWith($('rsvp-send'), status, () => storage.saveRsvp(check.value));
-    if (!saved) return;
-    status.textContent = saved.coming ? T.rsvpThanksYes : T.rsvpThanksNo;
+    if (!(await submitWith($('rsvp-send'), status, () => storage.saveRsvp(check.value)))) return;
+    status.textContent = check.value.coming ? T.rsvpThanksYes : T.rsvpThanksNo;
   });
 }
 

@@ -139,7 +139,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .hero .ttl {
   position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; padding: 36px 12px 14px;
   text-align: center; color: #fff; font-size: 20px; letter-spacing: .18em; font-weight: 600;
-  background: linear-gradient(180deg, transparent, rgba(40, 25, 28, .82));
+  background: linear-gradient(180deg, rgba(40, 25, 28, 0), rgba(40, 25, 28, .72) 35%, rgba(40, 25, 28, .88));
 }
 .invite { font-style: italic; font-size: 18px; line-height: 1.6; text-align: center; }
 .verse { text-align: center; font-size: 15px; color: var(--muted); margin-top: 16px; line-height: 1.7; }
@@ -206,6 +206,7 @@ input[type="text"], textarea {
   background: #fff; border: 1.5px solid #8e7d78; border-radius: 12px;
 }
 textarea { resize: vertical; line-height: 1.5; }
+::placeholder { color: var(--muted); opacity: 1; }
 input:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
 [aria-invalid="true"] { border-color: var(--err) !important; }
 .err { color: var(--err); font-size: 14px; font-weight: 700; }
