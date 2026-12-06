@@ -21,13 +21,18 @@ Open `content.js` in any text editor. It has one entry per thing on the page, ea
 
 - `name`, `signOff`, `venue`, `address`, `mapUrl` (a Google Maps link).
 - `start`: date and start time in one value, in Ulaanbaatar time, kept in this exact shape: `'2027-03-13T12:00:00+08:00'`. The cover, the calendar, the countdown and the calendar file all come from it.
-- `rsvpBy` and `rsvpPrompt`: `{date}` in the prompt becomes "3-р сарын 1". The ending after it (`-нээс`) changes with the number, so check it when you change the date.
+- `durationHours`: how long the party lasts. The calendar file's end time, the "party is over" line and the `{hours}` in the programme chip all use it.
+- `rsvpBy` and `rsvpPrompt`: `{date}` in the prompt becomes "3-р сарын 1", in "Хариугаа {date} хүртэл өгнө үү." "хүртэл" takes the date as it is, so any date reads right.
+- `contact`: the name and phone number guests call. It shows under the reply form as a call link and in the "not sent yet" line. The number in the file is made up.
 - `photos` and `firstYear`: file names under `photos/`. Put the photos there with those names (`cover.jpg`, `wide.jpg`, `month-01.jpg` … `month-12.jpg`). Until a file is there, its dashed placeholder box shows.
 - `facts`, `programme`, `wishes` (the example wishes shown before any guest writes one).
 - `music`: `null` for no music, or a file such as `'music/song.mp3'`. The music button only appears when a file is named, and it stays off until the guest turns it on.
-- `text`: every other word on the page, the Mongolian draft copy below included. `{name}` in a text becomes her name.
+- `text`: every other word on the page, the Mongolian draft copy below included, and how dates are written (`dateWords`). `{name}` in a text becomes her name.
+- `text.thanks`: the thank-you lines after a send. `kept` shows while replies stay on the guest's phone (now); `sent` shows once the Google Sheet adapter sends them.
 
-Keep the quotes and the commas at line ends. Nothing else needs to change.
+Keep the quotes and the commas at line ends.
+
+One more place: the cover in `index.html` carries the name, date, venue, address and the parents' names as plain text, for a phone whose browser never runs the script. When you change those in `content.js`, change them there too. `npm test` fails if the two differ.
 
 A guest's own link is the page address plus `?to=` and their name, for example `…/first-birthday-invite/?to=Батаа`. The cover then reads "Хүндэт Батаа танд урилга ирлээ". Without it, the cover reads "Танд урилга ирлээ".
 
@@ -47,7 +52,7 @@ Then open <http://localhost:8000/> (and <http://localhost:8000/mockup/> for the 
 npm test
 ```
 
-Runs the `node --test` tests in `test/` for the logic in `logic.js`: the month calendar, the written-out date, the countdown, the calendar file, the guest name from the link, and the form input limits. There are no dependencies to install.
+Runs the `node --test` tests in `test/` for the logic in `logic.js`: the month calendar, the written-out date, the countdown, the calendar file, the guest name from the link, the form input limits, the saved-wish checks and the thank-you choice. `test/fallback.test.js` checks that the cover text in `index.html` matches `content.js`. There are no dependencies to install.
 
 ## Example content, to replace
 
@@ -58,6 +63,7 @@ Runs the `node --test` tests in `test/` for the logic in `logic.js`: the month c
 | Date and time | Saturday 13 March 2027, 12:00 |
 | Venue | «Солонго» танхим, 3 давхар, Улаанбаатар |
 | RSVP deadline | 1 March |
+| Contact | ээж Сарнай, +976 0000 0000 (made up) |
 | First-year facts | 365 days, 8 teeth, first word «ааваа» |
 | Guest wishes | Two made-up wishes |
 | Photos | Dashed placeholder boxes |
@@ -83,7 +89,7 @@ Runs the `node --test` tests in `test/` for the logic in `logic.js`: the month c
 | Invitation line | Бидний хайрт охин Номин нэг нас хүрч байна. Анхны төрсөн өдрийн баярт нь та бүхнийг гэр бүлийн хамт хүрэлцэн ирэхийг урьж байна. | Our beloved daughter is turning one. We invite you and your family to her first birthday. |
 | Gift line | Таны ирэх нь бидэнд хамгийн сайхан бэлэг. | Your coming is the best gift. |
 | Wishes prompt | Охиныг маань 18 нас хүрэхэд нь унших ерөөлөө үлдээгээрэй. | Leave a wish for our daughter to read when she turns 18. |
-| RSVP prompt | 3-р сарын 1-нээс өмнө хариугаа өгнө үү. | Please reply before 1 March. |
+| RSVP prompt | Хариугаа 3-р сарын 1 хүртэл өгнө үү. | Please reply by 1 March. |
 | Kids welcome | Хүүхдүүдээ дагуулаад ирээрэй | Bring your children |
 | Sign-off | Хүндэтгэсэн: Аав Тэмүүлэн, ээж Сарнай | Respectfully, father and mother |
 

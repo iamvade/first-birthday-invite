@@ -7,13 +7,20 @@ import * as storage from './storage.js';
 import {
   monthGrid, monthTitle, monthDay, writtenDate, startTime, countdown,
   icsText, guestName, fill, LIMITS, validateRsvp, validateWish, cleanWishList, wishKey,
+  thanksText, telHref,
 } from './logic.js';
 
 const T = content.text;
-const vars = { name: content.name, hours: content.durationHours };
+const vars = {
+  name: content.name,
+  hours: content.durationHours,
+  contactName: content.contact?.name ?? '',
+  contactPhone: content.contact?.phone ?? '',
+};
 const W = T.dateWords;
 const $ = (id) => document.getElementById(id);
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const guest = guestName(window.location.search);
 
 // Small element builder: children are strings (as text) or nodes.
 function h(tag, attrs = {}, ...children) {
@@ -69,7 +76,7 @@ function fillText() {
 // ---------- 1. cover ----------
 function renderCover() {
   const greeting = $('greeting');
-  const guest = guestName(window.location.search);
+  greeting.textContent = '';
   if (guest) {
     const [before, after] = T.greetingWithName.split('{guest}');
     greeting.append(before ?? '', h('em', {}, guest), after ?? '');
@@ -77,11 +84,12 @@ function renderCover() {
     greeting.textContent = T.greetingNoName;
   }
   photoSlot($('cover-photo'), content.photos?.cover, {
-    label: T.coverPhoto, alt: content.name, eager: true,
+    label: T.coverPhoto, alt: '', eager: true,
     icon: svgIcon(['M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z', 'M9 13h.01M15 13h.01', 'M9.5 16a3.5 3.5 0 0 0 5 0'], 48),
   });
   $('cover-name').textContent = content.name;
   $('cover-date').textContent = writtenDate(content.start, W);
+  $('cover-venue').textContent = content.venue;
 
   $('open').addEventListener('click', openInvite);
 }
@@ -163,12 +171,25 @@ function renderPlace() {
       description: [fill(T.invitation, vars), content.mapUrl].filter(Boolean).join('\n'),
       now: Date.now(),
     });
-    const url = URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' }));
-    const a = h('a', { href: url, download: 'urilga.ics' });
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    // Some in-app browsers block the download without telling the page, so
+    // the date, time and place also show as text the guest can copy.
+    const plain = $('calendar-text');
+    plain.textContent = fill(T.calendarCopy, {
+      ...vars,
+      date: writtenDate(content.start, W),
+      place: [content.venue, content.address].filter(Boolean).join(', '),
+    });
+    $('calendar-copy').hidden = false;
+    try {
+      const url = URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' }));
+      const a = h('a', { href: url, download: 'urilga.ics' });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch {
+      // The text above is the fallback.
+    }
   });
 }
 
@@ -202,7 +223,7 @@ function renderFirstYear() {
 function setupNotice() {
   if (storage.REPLIES_SENT) return;
   for (const el of document.querySelectorAll('[data-notice]')) {
-    el.textContent = T.notSentYet;
+    el.textContent = fill(T.notSentYet, vars);
     el.hidden = false;
   }
 }
@@ -222,18 +243,22 @@ function showErrors(form, prefix, errors, messages = {}) {
       const ids = new Set((input.getAttribute('aria-describedby') || '').split(' ').filter(Boolean));
       ids.add(err.id);
       input.setAttribute('aria-describedby', [...ids].join(' '));
-      first ??= input;
+      if (!first) first = input;
     }
   }
   first?.focus();
 }
 
 // Disables the button while saving; keeps what was typed when saving fails.
-// Resolves true when saved, false when the save failed.
+// Resolves true when saved, false when the save failed. The button is
+// disabled, so it loses focus: focus moves to the status line instead, which
+// then holds the thank-you or the error.
 async function submitWith(button, status, save) {
+  const hadFocus = document.activeElement === button;
   button.disabled = true;
   status.classList.remove('bad');
   status.textContent = T.sending;
+  if (hadFocus) status.focus();
   try {
     await save();
     status.textContent = '';
@@ -245,6 +270,12 @@ async function submitWith(button, status, save) {
   } finally {
     button.disabled = false;
   }
+}
+
+// Puts the thank-you in the status line and keeps focus there.
+function thank(status, kind) {
+  status.textContent = thanksText(T.thanks, { sent: storage.REPLIES_SENT, kind });
+  if (document.activeElement !== status) status.focus();
 }
 
 function counter(input, out, max) {
@@ -280,14 +311,23 @@ function renderWishes() {
     e.preventDefault();
     const input = { name: form.elements.name.value, text: form.elements.text.value };
     const check = validateWish(input);
-    showErrors(form, 'wish', check.ok ? {} : check.errors);
+    showErrors(form, 'wish', check.ok ? {} : check.errors, {
+      name: { required: T.errors.name },
+      text: { required: T.errors.wishText },
+    });
     if (!check.ok) return;
     const status = $('wish-status');
-    if (!(await submitWith($('wish-send'), status, () => storage.saveWish(check.value)))) return;
+    if (!(await submitWith($('wish-send'), status, () => storage.saveWish(check.value)))) {
+      if (document.activeElement !== status) status.focus();
+      return;
+    }
     show([check.value]);
-    form.reset();
-    form.elements.text.dispatchEvent(new Event('input'));
-    status.textContent = T.wishThanks;
+    // Clear the form only if the guest did not type more while it was sending.
+    if (form.elements.name.value === input.name && form.elements.text.value === input.text) {
+      form.reset();
+      form.elements.text.dispatchEvent(new Event('input'));
+    }
+    thank(status, 'wish');
   });
 
   // Saved wishes load in the background; the form works meanwhile.
@@ -302,12 +342,21 @@ function renderRsvp() {
   $('rsvp-prompt').textContent = fill(content.rsvpPrompt || '', { ...vars, date: by });
   $('rsvp-prompt').hidden = !content.rsvpPrompt;
 
+  const contact = $('contact');
+  const tel = telHref(content.contact?.phone);
+  if (tel) {
+    contact.append(fill(T.contactLabel, vars), ' ', h('a', { href: tel }, content.contact.phone));
+    contact.hidden = false;
+  }
+
   const form = $('rsvp-form');
   const els = form.elements;
   els.name.maxLength = LIMITS.name;
+  if (guest) els.name.value = [...guest].slice(0, LIMITS.name).join('');
   counter(els.food, $('rsvp-food-hint'), LIMITS.food);
   els.food.placeholder = T.foodHint;
 
+  $('rsvp-adults-hint').textContent = `(${T.adultsHint})`;
   for (const b of form.querySelectorAll('.step-btn')) {
     const input = $(b.dataset.for);
     const what = input.id === 'rsvp-adults' ? T.adults : T.children;
@@ -323,6 +372,16 @@ function renderRsvp() {
   for (const r of form.querySelectorAll('input[name="coming"]')) r.addEventListener('change', sync);
   sync();
 
+  // One reply per answer: after a send the button stays off until the guest
+  // changes something, so a second press does not send the same reply twice.
+  const send = $('rsvp-send');
+  let sent = false;
+  const changed = () => {
+    if (!sent) return;
+    sent = false;
+    send.disabled = false;
+  };
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const input = {
@@ -333,12 +392,23 @@ function renderRsvp() {
       name: els.name.value,
     };
     const check = validateRsvp(input);
-    showErrors(form, 'rsvp', check.ok ? {} : check.errors, { coming: { required: T.errors.choose } });
+    showErrors(form, 'rsvp', check.ok ? {} : check.errors, {
+      coming: { required: T.errors.choose },
+      name: { required: T.errors.name },
+    });
     if (!check.ok) return;
     const status = $('rsvp-status');
-    if (!(await submitWith($('rsvp-send'), status, () => storage.saveRsvp(check.value)))) return;
-    status.textContent = check.value.coming ? T.rsvpThanksYes : T.rsvpThanksNo;
+    if (!(await submitWith(send, status, () => storage.saveRsvp(check.value)))) {
+      if (document.activeElement !== status) status.focus();
+      return;
+    }
+    thank(status, check.value.coming ? 'coming' : 'notComing');
+    send.disabled = true;
+    sent = true;
   });
+  form.addEventListener('input', changed);
+  form.addEventListener('change', changed);
+  for (const b of form.querySelectorAll('.step-btn')) b.addEventListener('click', changed);
 }
 
 // ---------- 10. sign-off ----------
@@ -374,7 +444,7 @@ function setupTabs() {
     let current = sections[0];
     for (const s of sections) if (s.getBoundingClientRect().top <= line) current = s;
     // At the very bottom, the last section counts even if it is short.
-    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = sections.at(-1);
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = sections[sections.length - 1];
     const tab = tabFor[current.id];
     for (const a of links) {
       if (a.dataset.tab === tab) a.setAttribute('aria-current', 'true');
@@ -410,6 +480,17 @@ function setupMusic() {
 }
 
 // ---------- start ----------
+// The HTML alone shows a readable cover (name, date, place, hosts) for a
+// browser where this script never runs. Once it runs: lock the page under
+// the cover, show the open button and drop the no-script lines.
+function boot() {
+  document.body.classList.add('locked');
+  $('app').inert = true;
+  $('open').hidden = false;
+  $('fallback').remove();
+}
+
+boot();
 fillText();
 renderCover();
 renderInvitation();

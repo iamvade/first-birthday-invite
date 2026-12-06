@@ -26,15 +26,22 @@ export default {
 
   // The place.
   venue: '«Солонго» танхим, 3 давхар',
-  address: 'Улаанбаатар · зогсоол байрны урд талд',
+  address: 'Улаанбаатар · байрны урд талд зогсоолтой',
   // Link opened by "Байршил харах": a Google Maps link to the venue.
   mapUrl: 'https://maps.google.com/?q=Ulaanbaatar',
 
   // Reply-by date (YEAR-MONTH-DAY). In rsvpPrompt below, {date} becomes
-  // "3-р сарын 1". The ending after it (-нээс) depends on the number:
-  // check it whenever you change the date.
+  // "3-р сарын 1". "хүртэл" takes the date as it is, so any date works.
   rsvpBy: '2027-03-01',
-  rsvpPrompt: '{date}-нээс өмнө хариугаа өгнө үү.',
+  rsvpPrompt: 'Хариугаа {date} хүртэл өгнө үү.',
+
+  // Whom guests call about the party. Shown under the reply form with a
+  // button that dials the number, and named in the "not sent yet" line.
+  // EXAMPLE ONLY: the number below is made up; put the real one here.
+  contact: {
+    name: 'ээж Сарнай',
+    phone: '+976 0000 0000',
+  },
 
   // Music: put an .mp3 in the music folder and write its name here,
   // for example 'music/song.mp3'. Leave it as null for no music button.
@@ -129,6 +136,11 @@ export default {
     showMap: 'Байршил харах',
     addToCalendar: 'Календарт нэмэх',
     calendarTitle: '{name} 1 нас хүрлээ',
+    // Shown under the buttons after "Календарт нэмэх" is pressed, for phones
+    // whose browser does not open the calendar file. {date} and {place} are
+    // filled in.
+    calendarCopyNote: 'Календарт нэмэгдээгүй бол үүнийг хуулж аваарай:',
+    calendarCopy: '{date}\n{place}',
 
     programmeTitle: 'Хөтөлбөр',
     programmeChips: ['⏱ {hours} цаг', 'Хүүхдүүдээ дагуулаад ирээрэй'],
@@ -143,28 +155,47 @@ export default {
     wishName: 'Таны нэр',
     wishText: 'Ерөөл',
     wishSend: 'Ерөөл илгээх',
-    wishThanks: 'Баярлалаа! Таны ерөөл хадгалагдлаа.',
 
     rsvpTitle: 'Ирэх эсэхээ мэдэгдэх',
     coming: 'Ирнэ',
     notComing: 'Ирж чадахгүй',
     adults: 'Том хүн',
+    adultsHint: 'өөрийгөө оруулан',
     children: 'Хүүхэд',
     food: 'Хоолны онцлог',
     foodHint: 'Харшил, цагаан хоол гэх мэт',
     rsvpName: 'Таны нэр',
     rsvpSend: 'Хариу илгээх',
-    rsvpThanksYes: 'Баярлалаа! Таныг хүлээж байна.',
-    rsvpThanksNo: 'Баярлалаа! Хариуг тань хүлээж авлаа.',
     less: 'Хасах',
     more: 'Нэмэх',
 
+    // The thank-you line after a guest sends a wish or a reply.
+    // `kept` is used while replies stay on the guest's phone (now);
+    // `sent` once replies reach the family (the Google Sheet, next step).
+    thanks: {
+      kept: {
+        wish: 'Баярлалаа! Таны ерөөл энэ утсанд хадгалагдлаа. Бидэнд одоохондоо илгээгдээгүй.',
+        coming: 'Баярлалаа! Таны хариу энэ утсанд хадгалагдлаа, бидэнд одоохондоо илгээгдээгүй.',
+        notComing: 'Баярлалаа! Таны хариу энэ утсанд хадгалагдлаа, бидэнд одоохондоо илгээгдээгүй.',
+      },
+      sent: {
+        wish: 'Баярлалаа! Таны ерөөл хадгалагдлаа.',
+        coming: 'Баярлалаа! Таныг хүлээж байна.',
+        notComing: 'Баярлалаа! Хариуг тань хүлээж авлаа.',
+      },
+    },
+
     // Shown on both forms while replies are kept only on the guest's phone.
-    notSentYet: 'Анхаар: хариу одоохондоо зөвхөн энэ төхөөрөмжид хадгалагдана, бидэнд илгээгдэхгүй.',
+    // {contactName} and {contactPhone} come from `contact` above.
+    notSentYet: 'Анхаар: хариу одоохондоо зөвхөн энэ утсанд хадгалагдана, бидэнд очихгүй. Бидэнд мэдэгдэхийн тулд {contactPhone} дугаарт залгана уу ({contactName}).',
+    // The line under the reply form; the number after it is a call link.
+    contactLabel: 'Асуух зүйл байвал {contactName}:',
     sending: 'Илгээж байна…',
-    sendFailed: 'Илгээж чадсангүй. Түр хүлээгээд дахин оролдоно уу.',
+    sendFailed: 'Илгээж чадсангүй. Бичсэн зүйл тань хэвээр байна. Түр хүлээгээд дахин оролдоно уу.',
     errors: {
       required: 'Энэ хэсгийг бөглөнө үү.',
+      name: 'Нэрээ бичнэ үү.',
+      wishText: 'Ерөөлөө бичнэ үү.',
       choose: 'Ирэх эсэхээ сонгоно уу.',
       range: '0-ээс 20 хүртэлх тоо оруулна уу.',
       none: 'Хэдэн хүн ирэхийг оруулна уу.',
@@ -172,7 +203,7 @@ export default {
 
     signOffTitle: 'ХҮНДЭТГЭСЭН',
 
-    tabs: { invitation: 'Урилга', photos: 'Зураг', rsvp: 'Ирц', wishes: 'Ерөөл' },
+    tabs: { invitation: 'Урилга', photos: 'Зураг', rsvp: 'Хариу', wishes: 'Ерөөл' },
     tabsLabel: 'Хэсгүүд',
     musicOn: 'Хөгжим асаах',
     musicOff: 'Хөгжим унтраах',
