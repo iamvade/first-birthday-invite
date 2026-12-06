@@ -12,7 +12,7 @@ The mockup has example content. The page has the real details; the photos are st
 - Mockup with example content: done.
 - Real page: built (Blush and gold, our own page), with the real details in `content.js`.
 - Still needed: see the list below.
-- Where replies are saved: RSVPs and wishes stay in the guest's own browser for now, and both forms say so. A Google Sheet adapter is the next step; it replaces `storage.js` and nothing else.
+- Where replies are saved: RSVPs stay in the guest's own browser for now, and the reply form says so. A Google Sheet adapter is the next step; it replaces `storage.js` and nothing else.
 - Hosting: GitHub Pages, as a project site. All paths are relative, and `.nojekyll` is at the root.
 
 ## Change the content
@@ -25,7 +25,8 @@ Open `content.js` in any text editor. It has one entry per thing on the page, ea
 - `rsvpBy`, `rsvpPrompt` and `rsvpPromptNoDate`: `rsvpBy` is `''` for no reply-by date, and the page then shows `rsvpPromptNoDate`. With a date such as `'2026-12-16'`, it shows `rsvpPrompt`, where `{date}` becomes "12-р сарын 16", in "Хариугаа {date} хүртэл өгнө үү." "хүртэл" takes the date as it is, so any date reads right.
 - `contact`: the name and phone number guests call. With `phone: ''` (now) there is no contact line, and the "not sent yet" line names nobody. When a phone is set, it shows under the reply form as a call link and in the "not sent yet" line, with no code change.
 - `photos` and `firstYear`: file names under `photos/`. Put the photos there with those names (`cover.jpg`, `wide.jpg`, `month-01.jpg` … `month-12.jpg`). Until a file is there, its dashed placeholder box shows.
-- `facts`, `programme`, `wishes` (the example wishes shown before any guest writes one).
+- `facts`, `programme`.
+- `text.closingLine`: the warm line just before the reply form; `''` draws nothing there.
 - `music`: `null` for no music, or a file such as `'music/song.mp3'`. The music button only appears when a file is named, and it stays off until the guest turns it on.
 - `text`: every other word on the page, the Mongolian draft copy below included, and how dates are written (`dateWords`). `{name}` in a text becomes her name.
 - `text.thanks`: the thank-you lines after a send. `kept` shows while replies stay on the guest's phone (now); `sent` shows once the Google Sheet adapter sends them.
@@ -54,12 +55,13 @@ Then open <http://localhost:8000/> (and <http://localhost:8000/mockup/> for the 
 npm test
 ```
 
-Runs the `node --test` tests in `test/` for the logic in `logic.js`: the month calendar, the written-out date, the countdown, the calendar file, the guest name from the link, the form input limits, the saved-wish checks and the thank-you choice. `test/fallback.test.js` checks that the cover text in `index.html` matches `content.js`. There are no dependencies to install.
+Runs the `node --test` tests in `test/` for the logic in `logic.js`: the month calendar, the written-out date, the countdown, the calendar file, the guest name from the link, the form input limits, the reply prompt, the "not sent yet" line and the thank-you choice. `test/fallback.test.js` checks that the cover text in `index.html` matches `content.js`. There are no dependencies to install.
 
 ## Still needed
 
 - Photos: the cover, the wide photo and one per month. Until they are in `photos/`, the dashed placeholder boxes show.
 - Confirmation of the programme: the evening times in `content.js` are a draft.
+- The storage adapter that saves RSVPs to the Google Sheet.
 
 ## Sections
 
@@ -68,8 +70,8 @@ Runs the `node --test` tests in `test/` for the logic in `logic.js`: the month c
 3. **Date, countdown, place.** Month calendar with the day marked, start time, countdown, the venue and how to find it, map and add-to-calendar buttons.
 4. **Programme.** Six items, each with its own time.
 5. **Her first year.** One photo a month and three small facts.
-6. **Gift line and wishes.** No bank details. Wishes are kept as letters for her to read at 18.
-7. **RSVP and sign-off.** Coming or not, number of adults and children, food notes, a reply-by date when one is set, the parents' names.
+6. **Closing line.** One warm line before the reply form.
+7. **RSVP and sign-off.** Coming or not, number of adults and children, an optional food note, a reply-by date when one is set, the parents' names.
 
 ## Copy (Mongolian drafts, to proofread)
 
@@ -80,8 +82,7 @@ Runs the `node --test` tests in `test/` for the logic in `logic.js`: the month c
 | Open button | Урилга нээх | Open the invitation |
 | Photo title | НЭГ НАСНЫ ОЙ | First birthday |
 | Invitation line | Бидний хайрт охин {name} нэг нас хүрч байна. Анхны төрсөн өдрийн баярт нь та бүхнийг гэр бүлийн хамт хүрэлцэн ирэхийг урьж байна. | Our beloved daughter is turning one. We invite you and your family to her first birthday. |
-| Gift line | Таны ирэх нь бидэнд хамгийн сайхан бэлэг. | Your coming is the best gift. |
-| Wishes prompt | Охиныг маань 18 нас хүрэхэд нь унших ерөөлөө үлдээгээрэй. | Leave a wish for our daughter to read when she turns 18. |
+| Closing line | Та бүхэнтэйгээ хамт баярлахыг тэсэн ядан хүлээж байна. | We can't wait to celebrate with you all. |
 | RSVP prompt | Доорх хэсгийг бөглөж хариугаа өгнө үү. | Please fill in the form below to reply. |
 | RSVP prompt with a date | Хариугаа {date} хүртэл өгнө үү. | Please reply by {date}. |
 | Kids welcome | Хүүхдүүдээ дагуулаад ирээрэй | Bring your children |
@@ -122,9 +123,9 @@ Chosen: Blush and gold. On the real page the text colours are a little darker th
 - **Keep it to one or two hours, around her nap.** Babies get fussy in longer parties. Sources: [Pampers](https://www.pampers.com/en-us/toddler/parenting-life/article/your-babys-first-birthday), [Evite](https://www.evite.com/blog/inspiration-ideas/babys-1st-birthday-party-guide/).
 - **Send it about three weeks ahead; ask for replies 10 to 14 days before.** Source: [Evite](https://www.evite.com/blog/inspiration-ideas/babys-1st-birthday-party-guide/).
 - **Ask about food needs in the RSVP.** Source: [Adobe Express](https://www.adobe.com/in/express/discover/messages/invitation/birthday/first).
-- **Put her photo on the invite and state the gift preference on it.** Sources: [Greetings Island](https://www.greetingsisland.com/blog?p=2522), [Shutterfly](https://www.shutterfly.com/ideas/?p=40366).
+- **Put her photo on the invite and state the gift preference on it.** The photo is used; the page has no gift line. Sources: [Greetings Island](https://www.greetingsisland.com/blog?p=2522), [Shutterfly](https://www.shutterfly.com/ideas/?p=40366).
 - **A monthly photo timeline and first-year facts.** Sources: [Hallmark](https://ideas.hallmark.com/?p=291871), [Minted](https://www.minted.com/lp/first-birthday-party-ideas).
-- **Wishes as a time capsule, opened at 18.** Sources: [Greenvelope](https://www.greenvelope.com/blog/?p=20538), [Cradlewise](https://cradlewise.com/en-CA/blog/10-creative-ways-to-document-baby-milestones).
+- **Wishes as a time capsule, opened at 18.** Not used: the owner left wishes off the page. Sources: [Greenvelope](https://www.greenvelope.com/blog/?p=20538), [Cradlewise](https://cradlewise.com/en-CA/blog/10-creative-ways-to-document-baby-milestones).
 - **Themes popular for girls in 2026:** berry, "Onederful" pink with flowers, bunny, pastel fairytale. Sources: [The Bash](https://www.thebash.com/articles/1st-birthday-party-themes), [Minted](https://www.minted.com/lp/girl-first-birthday-party-ideas), [Paperless Post](https://www.paperlesspost.com/blog/first-birthday-party-themes-and-ideas/).
 - **Plan the food for the adults.** A one-year-old's guests are mostly grown-ups. Source: [Hallmark](https://ideas.hallmark.com/articles/birthday-ideas/1st-birthday-ideas/).
 
@@ -135,14 +136,6 @@ No ready Mongolian wording for a first-birthday invite turned up in the search, 
 Two routes:
 
 - **eventy.mn.** Its basic package is 30,000₮ for one event, as read from its package page in December 2026. The package lists 20+ templates, guest replies with head count, 10 photos and one song, map, programme, gift account and wishes. The site also advertises a guest's own name on each invite; the package page does not say whether that is included. It is free to create and try, and you pay once you are happy with it. The limits: its templates, and 10 photos, so the 12-month strip would be one collage image.
-- **Our own page.** This mockup turned into a real page. Full control of the look and sections; the RSVP and wishes need somewhere to be saved.
+- **Our own page.** This mockup turned into a real page. Full control of the look and sections; the RSVPs need somewhere to be saved.
 
 Decided: our own page, in Blush and gold, hosted on GitHub Pages.
-
-## Still needed
-
-1. Her name and the parents' names for the sign-off.
-2. Date, start time and venue, with floor, parking and a map link.
-3. Photos: one portrait for the cover, one wide, and one per month if the first-year strip stays.
-4. Reply-by date for RSVPs.
-5. The storage adapter that saves RSVPs and wishes to the Google Sheet.

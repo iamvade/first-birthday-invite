@@ -189,7 +189,6 @@ export function icsText({ start, hours, title, location, description, now }) {
 export const LIMITS = {
   guestName: 40,
   name: 60,
-  wish: 500,
   food: 200,
   people: 20,
 };
@@ -262,35 +261,6 @@ export function validateRsvp(input = {}) {
   return result(errors, { coming, adults, children, food, name });
 }
 
-// Wish form → { ok, value } or { ok: false, errors }.
-export function validateWish(input = {}) {
-  const errors = {};
-  const name = cleanText(input.name, LIMITS.name);
-  const text = cleanText(input.text, LIMITS.wish, { multiline: true });
-  if (!name) errors.name = 'required';
-  if (!text) errors.text = 'required';
-  return result(errors, { name, text });
-}
-
-// Saved wishes from any storage adapter are untrusted: anything that is not
-// a list gives no wishes, and each item must pass validateWish.
-export function cleanWishList(list) {
-  if (!Array.isArray(list)) return [];
-  return list
-    .filter((w) => w !== null && typeof w === 'object')
-    .map((w) => validateWish(w))
-    .filter((r) => r.ok)
-    .map((r) => r.value);
-}
-
-// One key per name and text, so a wish shown once is not shown twice.
-export function wishKey(wish) {
-  return JSON.stringify([
-    cleanText(wish?.name, LIMITS.name),
-    cleanText(wish?.text, LIMITS.wish, { multiline: true }),
-  ]);
-}
-
 // "Охин {name}" + { name: 'Номин' } → "Охин Номин". Plain text in, plain text out.
 export function fill(template, values) {
   return String(template ?? '').replace(/\{(\w+)\}/g, (m, key) => (Object.prototype.hasOwnProperty.call(values, key) ? String(values[key]) : m));
@@ -298,7 +268,7 @@ export function fill(template, values) {
 
 // The thank-you line after a send. `thanks` has two sets in content.js:
 // `kept` while replies stay on the guest's phone, `sent` once they reach the
-// family. kind: 'wish', 'coming' or 'notComing'.
+// family. kind: 'coming' or 'notComing'.
 export function thanksText(thanks, { sent, kind }) {
   return (sent ? thanks.sent : thanks.kept)[kind];
 }
@@ -322,7 +292,7 @@ export function replyPrompt({ rsvpBy, withDate, withoutDate }, words, values) {
   return fill(withDate, { ...values, date: monthDay(by, words) });
 }
 
-// The "not sent yet" line on the forms. It names the contact and the number
+// The "not sent yet" line on the reply form. It names the contact and the number
 // only when a phone is set; otherwise the line without them.
 export function noticeText(text, values) {
   const phone = String(values.contactPhone ?? '').trim();

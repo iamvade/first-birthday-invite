@@ -89,9 +89,6 @@ export default {
     { time: '20:15', title: 'Тоглоом, чөлөөт цаг' },
   ],
 
-  // Wishes shown before any guest writes one. Use [] for none.
-  wishes: [],
-
   // ---------------------------------------------------------------
   //  Words on the page. Draft Mongolian copy, to proofread.
   // ---------------------------------------------------------------
@@ -148,14 +145,8 @@ export default {
 
     firstYearTitle: 'Миний анхны жил',
 
-    giftLabel: 'Бэлэг',
-    gift: 'Таны ирэх нь бидэнд хамгийн сайхан бэлэг.',
-
-    wishesTitle: 'Ерөөл үлдээх',
-    wishesPrompt: 'Охиныг маань 18 нас хүрэхэд нь унших ерөөлөө үлдээгээрэй.',
-    wishName: 'Таны нэр',
-    wishText: 'Ерөөл',
-    wishSend: 'Ерөөл илгээх',
+    // One warm line just before the reply form. '' draws nothing there.
+    closingLine: 'Та бүхэнтэйгээ хамт баярлахыг тэсэн ядан хүлээж байна.',
 
     rsvpTitle: 'Ирэх эсэхээ мэдэгдэх',
     coming: 'Ирнэ',
@@ -163,30 +154,28 @@ export default {
     adults: 'Том хүн',
     adultsHint: 'өөрийгөө оруулан',
     children: 'Хүүхэд',
-    food: 'Хоолны онцлог',
+    food: 'Хоолны онцлог (заавал биш)',
     foodHint: 'Харшил, цагаан хоол гэх мэт',
     rsvpName: 'Таны нэр',
     rsvpSend: 'Хариу илгээх',
     less: 'Хасах',
     more: 'Нэмэх',
 
-    // The thank-you line after a guest sends a wish or a reply.
+    // The thank-you line after a guest sends a reply.
     // `kept` is used while replies stay on the guest's phone (now);
     // `sent` once replies reach the family (the Google Sheet, next step).
     thanks: {
       kept: {
-        wish: 'Баярлалаа! Таны ерөөл энэ утсанд хадгалагдлаа. Бидэнд одоохондоо илгээгдээгүй.',
         coming: 'Баярлалаа! Таны хариу энэ утсанд хадгалагдлаа, бидэнд одоохондоо илгээгдээгүй.',
         notComing: 'Баярлалаа! Таны хариу энэ утсанд хадгалагдлаа, бидэнд одоохондоо илгээгдээгүй.',
       },
       sent: {
-        wish: 'Баярлалаа! Таны ерөөл хадгалагдлаа.',
         coming: 'Баярлалаа! Таныг хүлээж байна.',
         notComing: 'Баярлалаа! Хариуг тань хүлээж авлаа.',
       },
     },
 
-    // Shown on both forms while replies are kept only on the guest's phone.
+    // Shown on the reply form while replies are kept only on the guest's phone.
     // {contactName} and {contactPhone} come from `contact` above; with no
     // phone set, notSentYetNoPhone shows instead.
     notSentYetNoPhone: 'Анхаар: хариу одоохондоо зөвхөн энэ утсанд хадгалагдана, бидэнд очихгүй.',
@@ -199,7 +188,6 @@ export default {
     errors: {
       required: 'Энэ хэсгийг бөглөнө үү.',
       name: 'Нэрээ бичнэ үү.',
-      wishText: 'Ерөөлөө бичнэ үү.',
       choose: 'Ирэх эсэхээ сонгоно уу.',
       range: '0-ээс 20 хүртэлх тоо оруулна уу.',
       none: 'Хэдэн хүн ирэхийг оруулна уу.',
@@ -211,7 +199,7 @@ export default {
     // carries the same text; `npm test` checks they match.
     noScript: 'Урилгыг бүтнээр нь үзэхийн тулд JavaScript-ийг асаана уу.',
 
-    tabs: { invitation: 'Урилга', photos: 'Зураг', rsvp: 'Хариу', wishes: 'Ерөөл' },
+    tabs: { invitation: 'Урилга', photos: 'Зураг', rsvp: 'Хариу' },
     tabsLabel: 'Хэсгүүд',
     musicOn: 'Хөгжим асаах',
     musicOff: 'Хөгжим унтраах',

@@ -184,7 +184,7 @@ test('guest name keeps markup characters as plain text for the page to show as t
   assert.equal(guestName('?to=%3Cb%3EHi%3C%2Fb%3E'), '<b>Hi</b>');
 });
 
-import { validateRsvp, validateWish } from '../logic.js';
+import { validateRsvp } from '../logic.js';
 
 test('rsvp for a family that is coming is accepted and cleaned', () => {
   const r = validateRsvp({ coming: 'yes', adults: '2', children: '1', food: '  Самрын харшилтай  ', name: ' Батаа ' });
@@ -214,13 +214,15 @@ test('rsvp cuts the name and food note to their limits', () => {
   assert.equal([...r.value.food].length, LIMITS.food);
 });
 
-test('wish needs a name and a text, cut to their limits, line breaks kept', () => {
-  assert.deepEqual(validateWish({ name: '', text: ' ' }).errors, { name: 'required', text: 'required' });
-  const r = validateWish({ name: ' Эмээ ', text: 'Эрүүл энх\r\n\r\n\r\n\r\nөсөөрэй ' + 'а'.repeat(600) });
-  assert.equal(r.ok, true);
-  assert.equal(r.value.name, 'Эмээ');
-  assert.ok(r.value.text.startsWith('Эрүүл энх\n\nөсөөрэй '));
-  assert.equal([...r.value.text].length, LIMITS.wish);
+test('the food note is never required', () => {
+  const r = validateRsvp({ coming: 'yes', adults: 1, children: 0, name: 'Б' });
+  assert.deepEqual(r, { ok: true, value: { coming: true, adults: 1, children: 0, food: '', name: 'Б' } });
+  assert.equal(validateRsvp({ coming: 'yes', adults: 1, children: 0, food: '   ', name: 'Б' }).ok, true);
+});
+
+test('the food note keeps at most one blank line between lines', () => {
+  const r = validateRsvp({ coming: 'yes', adults: 1, children: 0, name: 'Б', food: 'Самар\r\n\r\n\r\n\r\nсүү ' });
+  assert.equal(r.value.food, 'Самар\n\nсүү');
 });
 
 import { fill } from '../logic.js';
@@ -322,40 +324,12 @@ test('a half-hour party length is allowed', () => {
   assert.deepEqual(countdown(START, startMs + 90 * 60 * 1000, 1.5), { state: 'ended' });
 });
 
-import { cleanWishList, wishKey } from '../logic.js';
-
-test('saved wishes from storage keep only valid items, cleaned', () => {
-  const list = cleanWishList([
-    { name: ' Эмээ ', text: ' Эрүүл энх өсөөрэй ', savedAt: 'x' },
-    null,
-    'text',
-    { name: 'Б' },
-    { text: 'нэргүй' },
-    { name: 'Ах', text: 42 },
-  ]);
-  assert.deepEqual(list, [
-    { name: 'Эмээ', text: 'Эрүүл энх өсөөрэй' },
-    { name: 'Ах', text: '42' },
-  ]);
-});
-
-test('saved wishes that are not a list show no wishes', () => {
-  for (const bad of [null, undefined, {}, 'x', 7, { length: 1, 0: { name: 'a', text: 'b' } }]) {
-    assert.deepEqual(cleanWishList(bad), []);
-  }
-});
-
-test('a wish key is the same for the same name and text, after cleaning', () => {
-  assert.equal(wishKey({ name: ' Эмээ', text: 'Энх ' }), wishKey({ name: 'Эмээ', text: 'Энх' }));
-  assert.notEqual(wishKey({ name: 'Эмээ', text: 'Энх' }), wishKey({ name: 'Эмээ Энх', text: '' }));
-  assert.notEqual(wishKey({ name: 'а', text: 'бв' }), wishKey({ name: 'аб', text: 'в' }));
-});
-
-test('guest name and wishes drop bidi and zero-width controls but keep emoji joiners', () => {
+test('guest name and food note drop bidi and zero-width controls but keep emoji joiners', () => {
   assert.equal(guestName(`?to=${encodeURIComponent('Ба‮таа​⁦﻿')}`), 'Батаа');
-  assert.equal(validateWish({ name: 'А‏х', text: '‪энх‬' }).value.text, 'энх');
+  const rsvp = (food) => validateRsvp({ coming: 'yes', adults: 1, name: 'Ах', food }).value.food;
+  assert.equal(rsvp('‪энх‬'), 'энх');
   const family = '👨‍👩‍👧';
-  assert.equal(validateWish({ name: 'Ах', text: family }).value.text, family);
+  assert.equal(rsvp(family), family);
 });
 
 test('fill ignores names that only exist on every object', () => {
@@ -365,18 +339,16 @@ test('fill ignores names that only exist on every object', () => {
 import { thanksText, telHref } from '../logic.js';
 
 const THANKS = {
-  kept: { wish: 'kept wish', coming: 'kept yes', notComing: 'kept no' },
-  sent: { wish: 'sent wish', coming: 'sent yes', notComing: 'sent no' },
+  kept: { coming: 'kept yes', notComing: 'kept no' },
+  sent: { coming: 'sent yes', notComing: 'sent no' },
 };
 
 test('while replies are not sent, the thank-you says the reply is only kept on this phone', () => {
-  assert.equal(thanksText(THANKS, { sent: false, kind: 'wish' }), 'kept wish');
   assert.equal(thanksText(THANKS, { sent: false, kind: 'coming' }), 'kept yes');
   assert.equal(thanksText(THANKS, { sent: false, kind: 'notComing' }), 'kept no');
 });
 
 test('once replies are sent, the warm thank-you lines show', () => {
-  assert.equal(thanksText(THANKS, { sent: true, kind: 'wish' }), 'sent wish');
   assert.equal(thanksText(THANKS, { sent: true, kind: 'coming' }), 'sent yes');
   assert.equal(thanksText(THANKS, { sent: true, kind: 'notComing' }), 'sent no');
 });
