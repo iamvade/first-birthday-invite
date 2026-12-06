@@ -203,10 +203,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .chips li { font-size: 15px; background: var(--soft); color: var(--ink); border-radius: 999px; padding: 6px 12px; font-weight: 700; }
 
 /* ---------- 6. first year ---------- */
-.months { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.months .ph { aspect-ratio: 1; border-radius: 12px; font-size: 14px; }
-.months li:last-child .ph:not(.loaded) { border-style: solid; background: var(--soft); }
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .stats li { text-align: center; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 4px; min-width: 0; }
 .stats strong { display: block; font-family: var(--serif); font-size: 21px; font-weight: 600; color: var(--accent); line-height: 1.2; overflow-wrap: anywhere; }
 .stats small { font-size: 14px; color: var(--muted); font-weight: 700; }

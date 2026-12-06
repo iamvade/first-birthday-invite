@@ -61,23 +61,7 @@ export default {
     wide: 'photos/wide.jpg', // wide photo at the top of the invitation
   },
 
-  // Her first year: one photo per month. Remove a line to drop that box.
-  firstYear: [
-    { label: '1 сар', photo: 'photos/month-01.jpg' },
-    { label: '2 сар', photo: 'photos/month-02.jpg' },
-    { label: '3 сар', photo: 'photos/month-03.jpg' },
-    { label: '4 сар', photo: 'photos/month-04.jpg' },
-    { label: '5 сар', photo: 'photos/month-05.jpg' },
-    { label: '6 сар', photo: 'photos/month-06.jpg' },
-    { label: '7 сар', photo: 'photos/month-07.jpg' },
-    { label: '8 сар', photo: 'photos/month-08.jpg' },
-    { label: '9 сар', photo: 'photos/month-09.jpg' },
-    { label: '10 сар', photo: 'photos/month-10.jpg' },
-    { label: '11 сар', photo: 'photos/month-11.jpg' },
-    { label: '1 нас', photo: 'photos/month-12.jpg' },
-  ],
-
-  // Three small facts under the photos.
+  // Three small facts in "Миний анхны жил".
   facts: [
     { value: '365', label: 'өдөр' },
     { value: '6', label: 'шүд' },
@@ -207,7 +191,7 @@ export default {
     // carries the same text; `npm test` checks they match.
     noScript: 'Урилгыг бүтнээр нь үзэхийн тулд JavaScript-ийг асаана уу.',
 
-    tabs: { invitation: 'Урилга', photos: 'Зураг', rsvp: 'Хариу' },
+    tabs: { invitation: 'Урилга', place: 'Байршил', rsvp: 'Хариу' },
     tabsLabel: 'Хэсгүүд',
     musicOn: 'Хөгжим асаах',
     musicOff: 'Хөгжим унтраах',
