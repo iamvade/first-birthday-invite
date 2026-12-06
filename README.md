@@ -2,14 +2,12 @@
 
 A phone-first invitation page for a one-year-old girl's birthday party, for family and friends.
 
-- `index.html` is the real page: one scrolling invitation a guest opens on a phone, in the Blush and gold theme. It uses `styles.css`, `app.js`, `logic.js` and `storage.js`, and takes every word, date and photo name from `content.js`.
-- `mockup/index.html` is the mockup the page was built from: seven screens side by side, with three colour themes to compare.
+`index.html` is the page: one scrolling invitation a guest opens on a phone, in the Blush and gold theme. It uses `styles.css`, `app.js`, `logic.js` and `storage.js`, and takes every word, date and photo name from `content.js`.
 
-The mockup has example content. The page has the real details; the photos are still to come (see "Still needed" below).
+The page has the real details; the photos are still to come (see "Still needed" below).
 
 ## Status
 
-- Mockup with example content: done.
 - Real page: built (Blush and gold, our own page), with the real details in `content.js`.
 - Still needed: see the list below.
 - Where replies are saved: RSVPs stay in the guest's own browser for now, and the reply form says so. A Google Sheet adapter is the next step; it replaces `storage.js` and nothing else.
@@ -47,7 +45,7 @@ The page uses JavaScript modules, so it must be served, not opened as a file:
 python3 -m http.server 8000
 ```
 
-Then open <http://localhost:8000/> (and <http://localhost:8000/mockup/> for the mockup). Use your browser's phone view to see it at phone width.
+Then open <http://localhost:8000/>. Use your browser's phone view to see it at phone width.
 
 ## Tests
 
@@ -116,7 +114,7 @@ Programme:
 | Berry | Strawberry red, pink and leaf green | `#c8323f` |
 | Garden | Sage green, cream and terracotta | `#56765a` |
 
-Chosen: Blush and gold. On the real page the text colours are a little darker than in the mockup so every text reaches 4.5:1 contrast: accent `#a34560`, muted `#765f5a`, gold `#7f6226`.
+Chosen: Blush and gold. On the real page the text colours are a little darker than in the first design so every text reaches 4.5:1 contrast: accent `#a34560`, muted `#765f5a`, gold `#7f6226`.
 
 ## Ideas taken from research
 
@@ -136,6 +134,6 @@ No ready Mongolian wording for a first-birthday invite turned up in the search, 
 Two routes:
 
 - **eventy.mn.** Its basic package is 30,000₮ for one event, as read from its package page in December 2026. The package lists 20+ templates, guest replies with head count, 10 photos and one song, map, programme, gift account and wishes. The site also advertises a guest's own name on each invite; the package page does not say whether that is included. It is free to create and try, and you pay once you are happy with it. The limits: its templates, and 10 photos, so the 12-month strip would be one collage image.
-- **Our own page.** This mockup turned into a real page. Full control of the look and sections; the RSVPs need somewhere to be saved.
+- **Our own page.** A page of our own, built here. Full control of the look and sections; the RSVPs need somewhere to be saved.
 
 Decided: our own page, in Blush and gold, hosted on GitHub Pages.
