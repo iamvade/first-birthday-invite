@@ -21,7 +21,7 @@ Open `content.js` in any text editor. It has one entry per thing on the page, ea
 - `start`: date and start time in one value, in Ulaanbaatar time, kept in this exact shape: `'2026-12-19T18:00:00+08:00'`. The cover, the calendar, the countdown and the calendar file all come from it.
 - `durationHours`: how long the party lasts. The calendar file's end time, the "party is over" line and the `{hours}` in the programme chip all use it.
 - `rsvpBy`, `rsvpPrompt` and `rsvpPromptNoDate`: `rsvpBy` is `''` for no reply-by date, and the page then shows `rsvpPromptNoDate`. With a date such as `'2026-12-16'`, it shows `rsvpPrompt`, where `{date}` becomes "12-р сарын 16", in "Хариугаа {date} хүртэл өгнө үү." "хүртэл" takes the date as it is, so any date reads right.
-- `contact`: the name and phone number guests call. With `phone: ''` (now) there is no contact line, and the "not sent yet" line names nobody. When a phone is set, it shows under the reply form as a call link and in the "not sent yet" line, with no code change.
+- `contact`: the name and phone number guests call. The owner chose no phone on the page, so it is `phone: ''`: there is no contact line, and the "not sent yet" line names nobody. When a phone is set, it shows under the reply form as a call link and in the "not sent yet" line, with no code change.
 - `photos`: file names under `photos/`. Put the two photos there with those names (`cover.jpg`, `wide.jpg`). Until a file is there, its dashed placeholder box shows.
 - `facts` (the three small facts in "Миний анхны жил"), `programme`.
 - `text.closingLine`: the warm line just before the reply form; `''` draws nothing there.
@@ -91,8 +91,8 @@ Use a personal Google account, not a work or school one: an administrator there 
    2. In the sheet, a tab "Replies" appears with a header row and the reply.
    3. On the same phone, change the name to `=HYPERLINK("https://example.com","x")` and send, then to `+1 -2 @x` and send. A new name makes a row of its own, so there are now three rows.
    4. Each of the three names must show in the sheet exactly as typed: the same text, with no apostrophe you can see, no link and no number (not `2`, not a blue `x`, not `-1`). If any one does not, stop: do not send the link to guests, and tell the coordinator which name and what the cell shows.
-   5. Keep the name `+1 -2 @x`, change the answer and send again. The page says "Баярлалаа! Хариуг тань шинэчиллээ…", and that row changes; no new row.
-   6. Delete the test rows (right-click the row number → Delete row) before sending the link to guests.
+   5. Keep the name `+1 -2 @x`, change the answer to "Ирж чадахгүй" and send again. The page says "Баярлалаа! Хариуг тань шинэчилж, хүлээж авлаа.", and that row changes; no new row.
+   6. Delete the test rows (right-click the row number → Delete row) before sending the link to guests. The phone you tested on still shows the last test reply in the form; that is only in its browser. Clear the site's data in that browser, or use another phone, before replying as yourself.
 8. To change the script later: paste the new code, save, then **Deploy → Manage deployments**, click the pencil on your deployment, set **Version: New version**, and **Deploy**. The address stays the same, so `content.js` needs no change. (A "New deployment" would make a new address.)
 
 If the page says "Илгээж чадсангүй…" and no row appears, check step 5, and that the address in `content.js` ends in `/exec`. If the row does appear but the page still says "Илгээж чадсангүй…", the browser could not read the script's answer: replies are being saved, but guests are told to try again (each retry replaces their own row). If it says "Хариуг тань хүлээн авч чадсангүй…", the script refused the reply (most likely the sheet is full: see below). Tell the coordinator which phone and browser.
@@ -165,7 +165,7 @@ If rows from strangers ever show up, delete them, and in Apps Script deploy a ne
 | Changed after sending | Өөрчлөлтөө илгээнэ үү. | Send your change. |
 | Back, reply saved | Таны хариу хадгалагдсан байна. Өөрчлөх бол доорх хэсгийг засаад дахин илгээнэ үү. | Your reply is saved. To change it, edit the form below and send again. |
 | Back, reply not sent | Таны хариу бидэнд хараахан илгээгдээгүй байна. Доорх товчийг дарж илгээнэ үү. | Your reply has not reached us yet. Press the button below to send it. |
-| Back, replies kept on the phone | Таны хариу энэ утсанд хадгалагдсан байна, бидэнд одоохондоо илгээгдээгүй. | Your reply is kept on this phone and has not been sent to us yet. |
+| Back, replies kept on the phone | Таны хариу энэ утсанд хадгалагдсан байна, бидэнд одоохондоо илгээгдээгүй. Өөрчлөх бол доорх хэсгийг засаад дахин илгээнэ үү. | Your reply is kept on this phone and has not been sent to us yet. To change it, edit the form below and send again. |
 
 Verse:
 
