@@ -12,21 +12,32 @@
 <link rel="stylesheet" href="styles.css">
 <script type="module" src="app.js"></script>
 </head>
-<body class="locked">
-<!-- 1. Cover: sits over the page until "Урилга нээх" is pressed. -->
+<body>
+<!-- 1. Cover: sits over the page until "Урилга нээх" is pressed.
+     The Mongolian text written here is what a guest sees when the script
+     never runs (scripts off, or an old in-app browser). app.js replaces it
+     from content.js. If you change the name, date, venue, address or the
+     parents in content.js, change them here too: `npm test` checks they match. -->
 <section id="cover" class="cover" aria-labelledby="cover-name">
   <div class="cover-card">
-    <p class="guest" id="greeting"></p>
+    <p class="guest" id="greeting">Танд урилга ирлээ</p>
     <div class="portrait" id="cover-photo"></div>
-    <h1 class="name serif" id="cover-name"></h1>
-    <p class="sub" data-t="turnsOne"></p>
+    <h1 class="name serif" id="cover-name">Номин</h1>
+    <p class="sub" data-t="turnsOne">1 НАС ХҮРЛЭЭ</p>
     <div class="orn" aria-hidden="true"><i></i><i></i></div>
-    <p class="when" id="cover-date"></p>
-    <button type="button" class="btn" id="open"><span data-t="open"></span> <span aria-hidden="true">›</span></button>
+    <p class="when" id="cover-date">2027 оны 3-р сарын 13 · Бямба · 12:00</p>
+    <p class="where" id="cover-venue">«Солонго» танхим, 3 давхар</p>
+    <div class="fallback" id="fallback">
+      <p id="fallback-address">Улаанбаатар · байрны урд талд зогсоолтой</p>
+      <p class="fallback-hosts">ХҮНДЭТГЭСЭН<br><span id="fallback-hosts">Аав Тэмүүлэн, ээж Сарнай</span></p>
+      <noscript><p class="fallback-note">Урилгыг бүтнээр нь үзэхийн тулд JavaScript-ийг асаана уу.</p></noscript>
+      <p class="fallback-note fallback-late">Урилга бүрэн нээгдэхгүй байвал өөр хөтчөөр нээнэ үү.</p>
+    </div>
+    <button type="button" class="btn" id="open" hidden><span data-t="open">Урилга нээх</span> <span aria-hidden="true">›</span></button>
   </div>
 </section>
 
-<div class="app" id="app" inert>
+<div class="app" id="app">
   <button type="button" class="music" id="music" aria-pressed="false" hidden>
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
     <span class="visually-hidden" id="music-label"></span>
@@ -36,7 +47,7 @@
     <!-- 2. Invitation -->
     <section id="invitation" class="sec" aria-labelledby="invitation-title" tabindex="-1">
       <div class="hero" id="wide-photo">
-        <h2 class="ttl serif" id="invitation-title" data-t="photoTitle"></h2>
+        <h1 class="ttl serif" id="invitation-title" data-t="photoTitle"></h1>
       </div>
       <div class="orn" aria-hidden="true"><i></i><i></i></div>
       <p class="invite serif" id="invitation-line"></p>
@@ -64,6 +75,10 @@
         <a class="btn" id="map-link" target="_blank" rel="noopener noreferrer"><span data-t="showMap"></span></a>
         <button type="button" class="btn ghost" id="add-calendar"><span data-t="addToCalendar"></span></button>
       </div>
+      <div class="cal-copy" id="calendar-copy" hidden>
+        <p data-t="calendarCopyNote"></p>
+        <p class="copy-text" id="calendar-text"></p>
+      </div>
     </section>
 
     <!-- 5. Programme -->
@@ -90,7 +105,7 @@
     <section id="wishes" class="sec" aria-labelledby="wishes-title">
       <h2 class="kicker" id="wishes-title" data-t="wishesTitle"></h2>
       <p class="hint" data-t="wishesPrompt"></p>
-      <ul class="wish-list" id="wish-list" aria-live="polite"></ul>
+      <ul class="wish-list" id="wish-list"></ul>
       <form class="card form" id="wish-form" novalidate>
         <p class="notice" data-notice hidden></p>
         <div class="field">
@@ -100,11 +115,11 @@
         </div>
         <div class="field">
           <label for="wish-text" data-t="wishText"></label>
-          <textarea id="wish-text" name="text" rows="4" required></textarea>
-          <p class="counter" id="wish-text-count" aria-hidden="true"></p>
+          <textarea id="wish-text" name="text" rows="4" required aria-describedby="wish-text-count"></textarea>
+          <p class="counter" id="wish-text-count"></p>
           <p class="err" id="wish-text-err" hidden></p>
         </div>
-        <p class="status" id="wish-status" role="status"></p>
+        <p class="status" id="wish-status" role="status" tabindex="-1"></p>
         <button type="submit" class="btn" id="wish-send"><span data-t="wishSend"></span></button>
       </form>
     </section>
@@ -113,6 +128,7 @@
     <section id="rsvp" class="sec" aria-labelledby="rsvp-title">
       <h2 class="kicker" id="rsvp-title" data-t="rsvpTitle"></h2>
       <p class="hint" id="rsvp-prompt"></p>
+      <p class="contact" id="contact" hidden></p>
       <form class="form" id="rsvp-form" novalidate>
         <p class="notice" data-notice hidden></p>
         <fieldset class="choice" aria-describedby="rsvp-coming-err">
@@ -124,7 +140,7 @@
         <div class="card">
           <div class="when-coming" id="when-coming">
             <div class="row">
-              <label for="rsvp-adults" data-t="adults"></label>
+              <label for="rsvp-adults"><span data-t="adults"></span> <small class="label-hint" id="rsvp-adults-hint"></small></label>
               <span class="step">
                 <button type="button" class="step-btn" data-step="-1" data-for="rsvp-adults"><span aria-hidden="true">−</span><span class="visually-hidden" data-step-label></span></button>
                 <input id="rsvp-adults" name="adults" type="number" inputmode="numeric" min="0" max="20" step="1" value="1">
@@ -153,7 +169,7 @@
             <p class="err" id="rsvp-name-err" hidden></p>
           </div>
         </div>
-        <p class="status" id="rsvp-status" role="status"></p>
+        <p class="status" id="rsvp-status" role="status" tabindex="-1"></p>
         <button type="submit" class="btn" id="rsvp-send"><span data-t="rsvpSend"></span></button>
       </form>
     </section>
@@ -166,14 +182,12 @@
     </section>
   </main>
 
-  <nav class="tabs" id="tabs">
+  <nav class="tabs" id="tabs" data-label="tabsLabel">
     <a href="#invitation" data-tab="invitation"><span data-t="tabs.invitation"></span></a>
     <a href="#first-year" data-tab="photos"><span data-t="tabs.photos"></span></a>
     <a href="#rsvp" data-tab="rsvp"><span data-t="tabs.rsvp"></span></a>
     <a href="#wishes" data-tab="wishes"><span data-t="tabs.wishes"></span></a>
   </nav>
 </div>
-
-<noscript><p class="noscript">Урилгыг үзэхийн тулд JavaScript-ийг асаана уу.</p></noscript>
 </body>
 </html>
