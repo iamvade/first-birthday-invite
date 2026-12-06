@@ -125,6 +125,14 @@ test('a name changed while sending: once the send ends, it says the other name w
   assert.deepEqual(view(replyStep(s, { type: 'ok', kind: 'coming', updated: false, otherName: true })), { text: 'OTHER-NAME', bad: false, disabled: false });
 });
 
+// ---------- a second press while sending ----------
+
+test('a second send while a send is running changes nothing: an edit made meanwhile is still remembered', () => {
+  const s = run([{ type: 'send' }, { type: 'change' }]);
+  assert.equal(replyStep(s, { type: 'send' }), s);
+  assert.deepEqual(view(replyStep(replyStep(s, { type: 'send' }), { type: 'ok', kind: 'coming', updated: false })), { text: 'CHANGED', bad: false, disabled: false });
+});
+
 // ---------- the link's name against the kept reply ----------
 
 test('the same name, whatever the capitals and spaces, is the same guest', () => {

@@ -336,6 +336,8 @@ function renderRsvp() {
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    // One send at a time, whatever fires the submit.
+    if (state.phase === 'sending') return;
     const input = {
       coming: els.coming.value,
       adults: els.adults.value,
