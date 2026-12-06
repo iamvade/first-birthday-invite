@@ -2,6 +2,7 @@
 // the Content service stubbed (test/support/apps-script.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { loadCodeGs, post } from './support/apps-script.js';
 
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -104,7 +105,13 @@ test('the script asks for this spreadsheet only and calls no other Google servic
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../apps-script/Code.gs', import.meta.url), 'utf8');
   assert.match(src, /@OnlyCurrentDoc/);
-  for (const name of ['DriveApp', 'UrlFetchApp', 'MailApp', 'GmailApp', 'ScriptApp', 'openById', 'openByUrl']) {
+  for (const name of ['DriveApp', 'UrlFetchApp', 'MailApp', 'GmailApp', 'ScriptApp', 'openById', 'openByUrl',
+    'DocumentApp', 'CalendarApp', 'PropertiesService', 'CacheService', 'HtmlService']) {
     assert.ok(!src.includes(name), `Code.gs names ${name}`);
   }
+  assert.ok(!/\beval\b/.test(src), 'Code.gs names eval');
+});
+
+test('the repository holds no Apps Script manifest, which could ask for more than @OnlyCurrentDoc', () => {
+  assert.equal(existsSync(new URL('../apps-script/appsscript.json', import.meta.url)), false);
 });
