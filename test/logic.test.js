@@ -83,8 +83,8 @@ import { icsText } from '../logic.js';
 
 const EVENT = {
   start: START,
-  title: 'Номин 1 нас хүрлээ',
-  location: '«Солонго» танхим, 3 давхар; Улаанбаатар',
+  title: 'Охин 1 нас хүрлээ',
+  location: '«Төв» танхим, 3 давхар; Улаанбаатар',
   description: 'Line one\nback\\slash',
   now: Date.UTC(2026, 11, 6, 9, 30, 15),
   hours: HOURS,
@@ -103,7 +103,7 @@ test('ics text is a calendar with one two-hour event in Ulaanbaatar time', () =>
   assert.ok(lines.includes('DTEND;TZID=Asia/Ulaanbaatar:20270313T140000'));
   assert.ok(lines.includes('DTSTAMP:20261206T093015Z'));
   assert.ok(lines.includes('UID:20270313T120000-first-birthday@invite'));
-  assert.ok(lines.includes('SUMMARY:Номин 1 нас хүрлээ'));
+  assert.ok(lines.includes('SUMMARY:Охин 1 нас хүрлээ'));
   assert.equal(lines.at(-2), 'END:VCALENDAR');
   assert.equal(lines.at(-1), '', 'file ends with CRLF');
 });
@@ -115,13 +115,13 @@ test('ics text uses CRLF line endings only', () => {
 
 test('ics text escapes commas, semicolons, backslashes and newlines', () => {
   const lines = unfold(icsText(EVENT)).split('\r\n');
-  assert.ok(lines.includes('LOCATION:«Солонго» танхим\\, 3 давхар\\; Улаанбаатар'));
+  assert.ok(lines.includes('LOCATION:«Төв» танхим\\, 3 давхар\\; Улаанбаатар'));
   assert.ok(lines.includes('DESCRIPTION:Line one\\nback\\\\slash'));
 });
 
 test('ics text escapes a semicolon in the title', () => {
-  const lines = unfold(icsText({ ...EVENT, title: 'Номин; 1 нас' })).split('\r\n');
-  assert.ok(lines.includes('SUMMARY:Номин\\; 1 нас'));
+  const lines = unfold(icsText({ ...EVENT, title: 'Охин; 1 нас' })).split('\r\n');
+  assert.ok(lines.includes('SUMMARY:Охин\\; 1 нас'));
 });
 
 test('ics text turns a bare CR and a CRLF into an escaped newline, never a raw CR', () => {
@@ -221,7 +221,7 @@ test('rsvp carries no food note, even when one is sent', () => {
 import { fill } from '../logic.js';
 
 test('fill puts values into {placeholders} and leaves unknown ones visible', () => {
-  assert.equal(fill('Бидний хайрт охин {name} нэг нас', { name: 'Номин' }), 'Бидний хайрт охин Номин нэг нас');
+  assert.equal(fill('Бидний хайрт охин {name} нэг нас', { name: 'Охин' }), 'Бидний хайрт охин Охин нэг нас');
   assert.equal(fill('{date}-нээс өмнө', { date: '3-р сарын 1' }), '3-р сарын 1-нээс өмнө');
   assert.equal(fill('{other}', {}), '{other}');
 });
@@ -388,7 +388,7 @@ test('with no reply-by date the reply prompt has no date in it', () => {
 
 test('the "not sent yet" line names the contact only when a phone is set', () => {
   const T = { notSentYet: 'Залгана уу: {contactName}, {contactPhone}.', notSentYetNoPhone: 'Бидэнд очихгүй.' };
-  assert.equal(noticeText(T, { contactName: 'ээж Сарнай', contactPhone: '+976 1' }), 'Залгана уу: ээж Сарнай, +976 1.');
-  assert.equal(noticeText(T, { contactName: 'ээж Сарнай', contactPhone: '' }), 'Бидэнд очихгүй.');
-  assert.equal(noticeText(T, { contactName: 'ээж Сарнай', contactPhone: '   ' }), 'Бидэнд очихгүй.');
+  assert.equal(noticeText(T, { contactName: 'ээж Зочин', contactPhone: '+976 1' }), 'Залгана уу: ээж Зочин, +976 1.');
+  assert.equal(noticeText(T, { contactName: 'ээж Зочин', contactPhone: '' }), 'Бидэнд очихгүй.');
+  assert.equal(noticeText(T, { contactName: 'ээж Зочин', contactPhone: '   ' }), 'Бидэнд очихгүй.');
 });
