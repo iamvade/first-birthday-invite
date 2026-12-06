@@ -79,7 +79,7 @@ Replies go to a Google Sheet in your own Google account, through a small Apps Sc
 3. Delete what is in the editor, paste the whole of [`apps-script/Code.gs`](apps-script/Code.gs), and click **Save** (the disk icon).
 4. Click **Deploy → New deployment**. Next to "Select type", click the gear and choose **Web app**.
 5. Set **Execute as: Me** and **Who has access: Anyone**. It must be "Anyone", not "Anyone with Google account": guests are not signed in.
-6. Click **Deploy**. Google asks you to authorize access: choose your account. It then warns "Google hasn't verified this app"; that is your own script, so click **Advanced → Go to … (unsafe)** and **Allow**. It asks only for this spreadsheet.
+6. Click **Deploy**. Google asks you to authorize access: choose your account. It then warns "Google hasn't verified this app"; that is your own script, so click **Advanced → Go to … (unsafe)** and **Allow**. It asks for access to this spreadsheet only, because the script says `@OnlyCurrentDoc`.
 7. Copy the **Web app URL**. It looks like `https://script.google.com/macros/s/AKfycb…/exec` and must end in `/exec`.
 8. Put it in `content.js`, between the quotes of `repliesUrl: ''`, and commit. Or send it to the coordinator to put in.
 

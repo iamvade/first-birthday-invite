@@ -32,6 +32,13 @@ test('a reply is written, and flushed, before the answer says ok', () => {
   assert.ok(t.flushes() >= 1);
 });
 
+test('the same reply id replaces its row even if Sheets hands back the apostrophe', () => {
+  const { gs, sheets } = loadCodeGs({ keepApostrophe: true });
+  post(gs, reply(1));
+  assert.deepEqual(plain(post(gs, reply(1, { coming: 'no' })).answer), { ok: true, updated: true });
+  assert.equal(sheets.get('Replies').getLastRow(), 2);
+});
+
 test('after the cap a new guest gets "full", and nothing is written', () => {
   const { gs, sheets } = loadCodeGs();
   gs.MAX_ROWS = 3;
