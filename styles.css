@@ -234,7 +234,10 @@ input:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); 
 .contact a { color: var(--accent); font-weight: 800; white-space: nowrap; display: inline-block; padding: 10px 4px; }
 .status { font-weight: 700; color: var(--accent); background: var(--soft); border-radius: 12px; padding: 10px 12px; }
 .status:focus { outline: 3px solid var(--accent); outline-offset: 2px; }
-.status:empty { display: none; }
+/* Empty, the line stays in the page (a live region that is display:none is
+   not reliably announced when text arrives) but takes no room: the negative
+   margin cancels the form's 12px row gap. */
+.status:empty { padding: 0; background: none; margin-top: -12px; }
 .status.bad { color: var(--err); }
 
 .choice { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
