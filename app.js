@@ -6,7 +6,7 @@ import content from './content.js';
 import * as storage from './storage.js';
 import {
   monthGrid, monthTitle, writtenDate, startTime, countdown,
-  icsText, guestName, fill, LIMITS, validateRsvp, validateWish, cleanWishList, wishKey,
+  icsText, guestName, fill, LIMITS, validateRsvp,
   thanksText, telHref, replyPrompt, noticeText,
 } from './logic.js';
 
@@ -219,7 +219,13 @@ function renderFirstYear() {
   for (const f of content.facts || []) facts.append(h('li', {}, h('strong', {}, f.value), h('small', {}, f.label)));
 }
 
-// ---------- forms (shared) ----------
+// ---------- 7. closing line ----------
+// An empty closingLine in content.js draws nothing in its place.
+function renderClosing() {
+  $('closing').hidden = !String(T.closingLine ?? '').trim();
+}
+
+// ---------- reply form helpers ----------
 function setupNotice() {
   if (storage.REPLIES_SENT) return;
   for (const el of document.querySelectorAll('[data-notice]')) {
@@ -302,55 +308,7 @@ function counter(input, out, max) {
   update();
 }
 
-// ---------- 8. wishes ----------
-function wishItem(w) {
-  return h('li', { class: 'card' }, h('p', {}, `“${w.text}”`), h('small', {}, w.name));
-}
-
-function renderWishes() {
-  const list = $('wish-list');
-  // Each wish shows once, even when a remote list arrives after the guest's own.
-  const shown = new Set();
-  const show = (wishes) => {
-    for (const w of cleanWishList(wishes)) {
-      const key = wishKey(w);
-      if (shown.has(key)) continue;
-      shown.add(key);
-      list.append(wishItem(w));
-    }
-  };
-  show(content.wishes);
-
-  const form = $('wish-form');
-  form.elements.name.maxLength = LIMITS.name;
-  counter(form.elements.text, $('wish-text-count'), LIMITS.wish);
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const input = { name: form.elements.name.value, text: form.elements.text.value };
-    const check = validateWish(input);
-    showErrors(form, 'wish', check.ok ? {} : check.errors, {
-      name: { required: T.errors.name },
-      text: { required: T.errors.wishText },
-    });
-    if (!check.ok) return;
-    const status = $('wish-status');
-    if (!(await submitWith($('wish-send'), status, () => storage.saveWish(check.value)))) return;
-    show([check.value]);
-    // Clear the form only if the guest did not type more while it was sending.
-    if (form.elements.name.value === input.name && form.elements.text.value === input.text) {
-      form.reset();
-      form.elements.text.dispatchEvent(new Event('input'));
-    }
-    thank(status, 'wish');
-  });
-
-  // Saved wishes load in the background; the form works meanwhile.
-  storage.listWishes()
-    .then(show)
-    .catch(() => { /* Saved wishes could not be read; the examples still show. */ });
-}
-
-// ---------- 9. RSVP ----------
+// ---------- 8. RSVP ----------
 function renderRsvp() {
   const prompt = replyPrompt({ rsvpBy: content.rsvpBy, withDate: content.rsvpPrompt, withoutDate: content.rsvpPromptNoDate }, W, vars);
   $('rsvp-prompt').textContent = prompt;
@@ -423,7 +381,7 @@ function renderRsvp() {
   for (const b of form.querySelectorAll('.step-btn')) b.addEventListener('click', changed);
 }
 
-// ---------- 10. sign-off ----------
+// ---------- 9. sign-off ----------
 function renderSignOff() {
   $('signoff-names').textContent = content.signOff;
 }
@@ -432,7 +390,7 @@ function renderSignOff() {
 function setupTabs() {
   const tabFor = {
     invitation: 'invitation', date: 'invitation', place: 'invitation', programme: 'invitation',
-    'first-year': 'photos', gift: 'wishes', wishes: 'wishes', rsvp: 'rsvp', signoff: 'rsvp',
+    'first-year': 'photos', closing: 'photos', rsvp: 'rsvp', signoff: 'rsvp',
   };
   const sections = Object.keys(tabFor).map((id) => $(id));
   const links = [...document.querySelectorAll('#tabs a')];
@@ -508,7 +466,7 @@ renderPlace();
 renderProgramme();
 renderFirstYear();
 setupNotice();
-renderWishes();
+renderClosing();
 renderRsvp();
 renderSignOff();
 setupTabs();

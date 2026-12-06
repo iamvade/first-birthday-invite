@@ -95,36 +95,13 @@
       <ul class="stats" id="facts"></ul>
     </section>
 
-    <!-- 7. Gift line -->
-    <section id="gift" class="sec gift" data-label="giftLabel">
+    <!-- 7. Closing line, just before the reply form -->
+    <section id="closing" class="sec closing">
       <div class="orn orn-big" aria-hidden="true"><i></i><i></i></div>
-      <p class="serif" data-t="gift"></p>
+      <p class="serif" data-t="closingLine"></p>
     </section>
 
-    <!-- 8. Wishes -->
-    <section id="wishes" class="sec" aria-labelledby="wishes-title">
-      <h2 class="kicker" id="wishes-title" data-t="wishesTitle"></h2>
-      <p class="hint" data-t="wishesPrompt"></p>
-      <ul class="wish-list" id="wish-list"></ul>
-      <form class="card form" id="wish-form" novalidate>
-        <p class="notice" data-notice hidden></p>
-        <div class="field">
-          <label for="wish-name" data-t="wishName"></label>
-          <input id="wish-name" name="name" type="text" autocomplete="name" required>
-          <p class="err" id="wish-name-err" hidden></p>
-        </div>
-        <div class="field">
-          <label for="wish-text" data-t="wishText"></label>
-          <textarea id="wish-text" name="text" rows="4" required aria-describedby="wish-text-count"></textarea>
-          <p class="counter" id="wish-text-count"></p>
-          <p class="err" id="wish-text-err" hidden></p>
-        </div>
-        <p class="status" id="wish-status" role="status" tabindex="-1"></p>
-        <button type="submit" class="btn" id="wish-send"><span data-t="wishSend"></span></button>
-      </form>
-    </section>
-
-    <!-- 9. RSVP -->
+    <!-- 8. RSVP -->
     <section id="rsvp" class="sec" aria-labelledby="rsvp-title">
       <h2 class="kicker" id="rsvp-title" data-t="rsvpTitle"></h2>
       <p class="hint" id="rsvp-prompt"></p>
@@ -174,7 +151,7 @@
       </form>
     </section>
 
-    <!-- 10. Sign-off -->
+    <!-- 9. Sign-off -->
     <section id="signoff" class="sec sign" aria-labelledby="signoff-title">
       <div class="orn" aria-hidden="true"><i></i><i></i></div>
       <h2 class="sign-title" id="signoff-title" data-t="signOffTitle"></h2>
@@ -186,7 +163,6 @@
     <a href="#invitation" data-tab="invitation"><span data-t="tabs.invitation"></span></a>
     <a href="#first-year" data-tab="photos"><span data-t="tabs.photos"></span></a>
     <a href="#rsvp" data-tab="rsvp"><span data-t="tabs.rsvp"></span></a>
-    <a href="#wishes" data-tab="wishes"><span data-t="tabs.wishes"></span></a>
   </nav>
 </div>
 </body>
