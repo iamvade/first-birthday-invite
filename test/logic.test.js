@@ -396,3 +396,24 @@ test('a phone value with letters, commas or semicolons gives no tel: link', () =
   assert.equal(telHref('+976 0000 0000;9'), null, 'a semicolon is a dial wait');
   assert.equal(telHref(''), null, 'no number set');
 });
+
+import { replyPrompt, noticeText } from '../logic.js';
+
+test('the reply prompt names the reply-by date when there is one', () => {
+  const p = { rsvpBy: '2026-12-16', withDate: 'Хариугаа {date} хүртэл өгнө үү.', withoutDate: 'Хариугаа өгнө үү.' };
+  assert.equal(replyPrompt(p, WORDS, {}), 'Хариугаа 12-р сарын 16 хүртэл өгнө үү.');
+});
+
+test('with no reply-by date the reply prompt has no date in it', () => {
+  const p = { withDate: 'Хариугаа {date} хүртэл өгнө үү.', withoutDate: 'Хариугаа өгнө үү.' };
+  assert.equal(replyPrompt({ ...p, rsvpBy: '' }, WORDS, {}), 'Хариугаа өгнө үү.');
+  assert.equal(replyPrompt({ ...p, rsvpBy: '  ' }, WORDS, {}), 'Хариугаа өгнө үү.');
+  assert.equal(replyPrompt({ ...p, rsvpBy: null }, WORDS, {}), 'Хариугаа өгнө үү.');
+});
+
+test('the "not sent yet" line names the contact only when a phone is set', () => {
+  const T = { notSentYet: 'Залгана уу: {contactName}, {contactPhone}.', notSentYetNoPhone: 'Бидэнд очихгүй.' };
+  assert.equal(noticeText(T, { contactName: 'ээж Сарнай', contactPhone: '+976 1' }), 'Залгана уу: ээж Сарнай, +976 1.');
+  assert.equal(noticeText(T, { contactName: 'ээж Сарнай', contactPhone: '' }), 'Бидэнд очихгүй.');
+  assert.equal(noticeText(T, { contactName: 'ээж Сарнай', contactPhone: '   ' }), 'Бидэнд очихгүй.');
+});

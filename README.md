@@ -5,13 +5,13 @@ A phone-first invitation page for a one-year-old girl's birthday party, for fami
 - `index.html` is the real page: one scrolling invitation a guest opens on a phone, in the Blush and gold theme. It uses `styles.css`, `app.js`, `logic.js` and `storage.js`, and takes every word, date and photo name from `content.js`.
 - `mockup/index.html` is the mockup the page was built from: seven screens side by side, with three colour themes to compare.
 
-Everything in both is example content.
+The mockup has example content. The page has the real details; the photos are still to come (see "Still needed" below).
 
 ## Status
 
 - Mockup with example content: done.
-- Real page with example content: built (Blush and gold, our own page).
-- Real content (name, date, venue, photos, hosts): to come. It all goes in `content.js`.
+- Real page: built (Blush and gold, our own page), with the real details in `content.js`.
+- Still needed: see the list below.
 - Where replies are saved: RSVPs and wishes stay in the guest's own browser for now, and both forms say so. A Google Sheet adapter is the next step; it replaces `storage.js` and nothing else.
 - Hosting: GitHub Pages, as a project site. All paths are relative, and `.nojekyll` is at the root.
 
@@ -20,10 +20,10 @@ Everything in both is example content.
 Open `content.js` in any text editor. It has one entry per thing on the page, each with a comment saying what it is:
 
 - `name`, `signOff`, `venue`, `address`, `mapUrl` (a Google Maps link).
-- `start`: date and start time in one value, in Ulaanbaatar time, kept in this exact shape: `'2027-03-13T12:00:00+08:00'`. The cover, the calendar, the countdown and the calendar file all come from it.
+- `start`: date and start time in one value, in Ulaanbaatar time, kept in this exact shape: `'2026-12-19T18:00:00+08:00'`. The cover, the calendar, the countdown and the calendar file all come from it.
 - `durationHours`: how long the party lasts. The calendar file's end time, the "party is over" line and the `{hours}` in the programme chip all use it.
-- `rsvpBy` and `rsvpPrompt`: `{date}` in the prompt becomes "3-р сарын 1", in "Хариугаа {date} хүртэл өгнө үү." "хүртэл" takes the date as it is, so any date reads right.
-- `contact`: the name and phone number guests call. It shows under the reply form as a call link and in the "not sent yet" line. The number in the file is made up.
+- `rsvpBy`, `rsvpPrompt` and `rsvpPromptNoDate`: `rsvpBy` is `''` for no reply-by date, and the page then shows `rsvpPromptNoDate`. With a date such as `'2026-12-16'`, it shows `rsvpPrompt`, where `{date}` becomes "12-р сарын 16", in "Хариугаа {date} хүртэл өгнө үү." "хүртэл" takes the date as it is, so any date reads right.
+- `contact`: the name and phone number guests call. With `phone: ''` (now) there is no contact line, and the "not sent yet" line names nobody. When a phone is set, it shows under the reply form as a call link and in the "not sent yet" line, with no code change.
 - `photos` and `firstYear`: file names under `photos/`. Put the photos there with those names (`cover.jpg`, `wide.jpg`, `month-01.jpg` … `month-12.jpg`). Until a file is there, its dashed placeholder box shows.
 - `facts`, `programme`, `wishes` (the example wishes shown before any guest writes one).
 - `music`: `null` for no music, or a file such as `'music/song.mp3'`. The music button only appears when a file is named, and it stays off until the guest turns it on.
@@ -56,44 +56,36 @@ npm test
 
 Runs the `node --test` tests in `test/` for the logic in `logic.js`: the month calendar, the written-out date, the countdown, the calendar file, the guest name from the link, the form input limits, the saved-wish checks and the thank-you choice. `test/fallback.test.js` checks that the cover text in `index.html` matches `content.js`. There are no dependencies to install.
 
-## Example content, to replace
+## Still needed
 
-| What | Example in the mockup and `content.js` |
-|---|---|
-| Her name | Номин |
-| Parents in the sign-off | Аав Тэмүүлэн, ээж Сарнай |
-| Date and time | Saturday 13 March 2027, 12:00 |
-| Venue | «Солонго» танхим, 3 давхар, Улаанбаатар |
-| RSVP deadline | 1 March |
-| Contact | ээж Сарнай, +976 0000 0000 (made up) |
-| First-year facts | 365 days, 8 teeth, first word «ааваа» |
-| Guest wishes | Two made-up wishes |
-| Photos | Dashed placeholder boxes |
+- Photos: the cover, the wide photo and one per month. Until they are in `photos/`, the dashed placeholder boxes show.
+- Confirmation of the programme: the evening times in `content.js` are a draft.
 
 ## Sections
 
 1. **Cover.** The guest's own name, her photo in a circle, her name, the date written out, and the "Урилга нээх" button.
 2. **Invitation.** A wide photo, the invitation line and a short verse.
-3. **Date, countdown, place.** Month calendar with the day marked, start time, countdown, address with floor and parking, map and add-to-calendar buttons.
-4. **Programme.** Two hours, six items, each with its own time.
+3. **Date, countdown, place.** Month calendar with the day marked, start time, countdown, the venue and how to find it, map and add-to-calendar buttons.
+4. **Programme.** Six items, each with its own time.
 5. **Her first year.** One photo a month and three small facts.
 6. **Gift line and wishes.** No bank details. Wishes are kept as letters for her to read at 18.
-7. **RSVP and sign-off.** Coming or not, number of adults and children, food notes, reply-by date, the parents' names.
+7. **RSVP and sign-off.** Coming or not, number of adults and children, food notes, a reply-by date when one is set, the parents' names.
 
 ## Copy (Mongolian drafts, to proofread)
 
 | Section | Mongolian | Meaning |
 |---|---|---|
 | Cover greeting | Хүндэт [зочны нэр] танд урилга ирлээ | Dear [guest], an invitation has arrived for you |
-| Cover title | НОМИН · 1 НАС ХҮРЛЭЭ | Nomin has turned one |
+| Cover title | [НЭР] · 1 НАС ХҮРЛЭЭ | [Her name] has turned one |
 | Open button | Урилга нээх | Open the invitation |
 | Photo title | НЭГ НАСНЫ ОЙ | First birthday |
-| Invitation line | Бидний хайрт охин Номин нэг нас хүрч байна. Анхны төрсөн өдрийн баярт нь та бүхнийг гэр бүлийн хамт хүрэлцэн ирэхийг урьж байна. | Our beloved daughter is turning one. We invite you and your family to her first birthday. |
+| Invitation line | Бидний хайрт охин {name} нэг нас хүрч байна. Анхны төрсөн өдрийн баярт нь та бүхнийг гэр бүлийн хамт хүрэлцэн ирэхийг урьж байна. | Our beloved daughter is turning one. We invite you and your family to her first birthday. |
 | Gift line | Таны ирэх нь бидэнд хамгийн сайхан бэлэг. | Your coming is the best gift. |
 | Wishes prompt | Охиныг маань 18 нас хүрэхэд нь унших ерөөлөө үлдээгээрэй. | Leave a wish for our daughter to read when she turns 18. |
-| RSVP prompt | Хариугаа 3-р сарын 1 хүртэл өгнө үү. | Please reply by 1 March. |
+| RSVP prompt | Доорх хэсгийг бөглөж хариугаа өгнө үү. | Please fill in the form below to reply. |
+| RSVP prompt with a date | Хариугаа {date} хүртэл өгнө үү. | Please reply by {date}. |
 | Kids welcome | Хүүхдүүдээ дагуулаад ирээрэй | Bring your children |
-| Sign-off | Хүндэтгэсэн: Аав Тэмүүлэн, ээж Сарнай | Respectfully, father and mother |
+| Sign-off | Хүндэтгэсэн: [the parents' names] | Respectfully, father and mother |
 
 Verse:
 
@@ -108,12 +100,12 @@ Programme:
 
 | Time | Mongolian | Meaning |
 |---|---|---|
-| 12:00 | Зочдоо угтана | Welcome guests, photos at the photo corner |
-| 12:30 | Нээлт, аав ээжийн талархлын үг | Opening, the parents' thanks |
-| 12:45 | Бялуу, лаа үлээх | Cake and candle |
-| 13:00 | Зоог | Meal |
-| 13:40 | Дурсгалын зураг | Group photo |
-| 14:00 | Тоглоом, чөлөөт цаг | Play and free time |
+| 18:00 | Зочдоо угтана | Welcome guests, photos at the photo corner |
+| 18:30 | Нээлт, аав ээжийн талархлын үг | Opening, the parents' thanks |
+| 18:45 | Бялуу, лаа үлээх | Cake and candle |
+| 19:00 | Зоог | Meal |
+| 20:00 | Дурсгалын зураг | Group photo |
+| 20:15 | Тоглоом, чөлөөт цаг | Play and free time |
 
 ## Colour themes
 
