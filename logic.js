@@ -189,7 +189,6 @@ export function icsText({ start, hours, title, location, description, now }) {
 export const LIMITS = {
   guestName: 40,
   name: 60,
-  food: 200,
   people: 20,
 };
 
@@ -199,17 +198,9 @@ export const LIMITS = {
 // emoji such as a family are built with them.
 const INVISIBLE_RE = /[\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g;
 
-export function cleanText(value, max, { multiline = false } = {}) {
+export function cleanText(value, max) {
   let s = String(value ?? '').normalize('NFC').replace(INVISIBLE_RE, '');
-  if (multiline) {
-    s = s.replace(/\r\n?/g, '\n')
-      .replace(/[\u0000-\u0009\u000B-\u001F\u007F-\u009F]/g, '')
-      .replace(/[ \t ]+/g, ' ')
-      .replace(/ *\n */g, '\n')
-      .replace(/\n{3,}/g, '\n\n');
-  } else {
-    s = s.replace(/[\u0000-\u0008\u000E-\u001F\u007F-\u009F]/g, '').replace(/\s+/g, ' ');
-  }
+  s = s.replace(/[\u0000-\u0008\u000E-\u001F\u007F-\u009F]/g, '').replace(/\s+/g, ' ');
   s = s.trim();
   return [...s].slice(0, max).join('').trim();
 }
@@ -248,17 +239,15 @@ export function validateRsvp(input = {}) {
 
   let adults = 0;
   let children = 0;
-  let food = '';
   if (coming) {
     adults = count(input.adults);
     children = count(input.children);
     if (adults === null) errors.adults = 'range';
     if (children === null) errors.children = 'range';
     if (adults === 0 && children === 0) errors.adults = 'none';
-    food = cleanText(input.food, LIMITS.food, { multiline: true });
   }
   if (!name) errors.name = 'required';
-  return result(errors, { coming, adults, children, food, name });
+  return result(errors, { coming, adults, children, name });
 }
 
 // "Охин {name}" + { name: 'Номин' } → "Охин Номин". Plain text in, plain text out.

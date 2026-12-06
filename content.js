@@ -154,8 +154,6 @@ export default {
     adults: 'Том хүн',
     adultsHint: 'өөрийгөө оруулан',
     children: 'Хүүхэд',
-    food: 'Хоолны онцлог (заавал биш)',
-    foodHint: 'Харшил, цагаан хоол гэх мэт',
     rsvpName: 'Таны нэр',
     rsvpSend: 'Хариу илгээх',
     less: 'Хасах',

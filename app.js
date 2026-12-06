@@ -301,13 +301,6 @@ function thank(status, kind) {
   reveal(status);
 }
 
-function counter(input, out, max) {
-  input.maxLength = max;
-  const update = () => { out.textContent = `${[...input.value].length} / ${max}`; };
-  input.addEventListener('input', update);
-  update();
-}
-
 // ---------- 8. RSVP ----------
 function renderRsvp() {
   const prompt = replyPrompt({ rsvpBy: content.rsvpBy, withDate: content.rsvpPrompt, withoutDate: content.rsvpPromptNoDate }, W, vars);
@@ -327,8 +320,6 @@ function renderRsvp() {
   const els = form.elements;
   els.name.maxLength = LIMITS.name;
   if (guest) els.name.value = [...guest].slice(0, LIMITS.name).join('');
-  counter(els.food, $('rsvp-food-hint'), LIMITS.food);
-  els.food.placeholder = T.foodHint;
 
   $('rsvp-adults-hint').textContent = `(${T.adultsHint})`;
   for (const b of form.querySelectorAll('.step-btn')) {
@@ -362,7 +353,6 @@ function renderRsvp() {
       coming: els.coming.value,
       adults: els.adults.value,
       children: els.children.value,
-      food: els.food.value,
       name: els.name.value,
     };
     const check = validateRsvp(input);

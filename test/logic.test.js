@@ -187,12 +187,12 @@ test('guest name keeps markup characters as plain text for the page to show as t
 import { validateRsvp } from '../logic.js';
 
 test('rsvp for a family that is coming is accepted and cleaned', () => {
-  const r = validateRsvp({ coming: 'yes', adults: '2', children: '1', food: '  Самрын харшилтай  ', name: ' Батаа ' });
-  assert.deepEqual(r, { ok: true, value: { coming: true, adults: 2, children: 1, food: 'Самрын харшилтай', name: 'Батаа' } });
+  const r = validateRsvp({ coming: 'yes', adults: '2', children: '1', name: ' Батаа ' });
+  assert.deepEqual(r, { ok: true, value: { coming: true, adults: 2, children: 1, name: 'Батаа' } });
 });
 
 test('rsvp needs a name and a yes or no', () => {
-  const r = validateRsvp({ coming: '', adults: 1, children: 0, food: '', name: '   ' });
+  const r = validateRsvp({ coming: '', adults: 1, children: 0, name: '   ' });
   assert.equal(r.ok, false);
   assert.deepEqual(r.errors, { coming: 'required', name: 'required' });
 });
@@ -203,26 +203,19 @@ test('rsvp that is coming needs at least one person, and at most the limit each'
   assert.deepEqual(validateRsvp({ coming: 'yes', adults: 'two', children: 1.5, name: 'Б' }).errors, { adults: 'range', children: 'range' });
 });
 
-test('rsvp that is not coming drops the head count and food note', () => {
-  const r = validateRsvp({ coming: 'no', adults: 3, children: 2, food: 'x', name: 'Б' });
-  assert.deepEqual(r, { ok: true, value: { coming: false, adults: 0, children: 0, food: '', name: 'Б' } });
+test('rsvp that is not coming drops the head count', () => {
+  const r = validateRsvp({ coming: 'no', adults: 3, children: 2, name: 'Б' });
+  assert.deepEqual(r, { ok: true, value: { coming: false, adults: 0, children: 0, name: 'Б' } });
 });
 
-test('rsvp cuts the name and food note to their limits', () => {
-  const r = validateRsvp({ coming: 'yes', adults: 1, children: 0, food: 'х'.repeat(500), name: 'Н'.repeat(100) });
+test('rsvp cuts the name to its limit', () => {
+  const r = validateRsvp({ coming: 'yes', adults: 1, children: 0, name: 'Н'.repeat(100) });
   assert.equal([...r.value.name].length, LIMITS.name);
-  assert.equal([...r.value.food].length, LIMITS.food);
 });
 
-test('the food note is never required', () => {
-  const r = validateRsvp({ coming: 'yes', adults: 1, children: 0, name: 'Б' });
-  assert.deepEqual(r, { ok: true, value: { coming: true, adults: 1, children: 0, food: '', name: 'Б' } });
-  assert.equal(validateRsvp({ coming: 'yes', adults: 1, children: 0, food: '   ', name: 'Б' }).ok, true);
-});
-
-test('the food note keeps at most one blank line between lines', () => {
-  const r = validateRsvp({ coming: 'yes', adults: 1, children: 0, name: 'Б', food: 'Самар\r\n\r\n\r\n\r\nсүү ' });
-  assert.equal(r.value.food, 'Самар\n\nсүү');
+test('rsvp carries no food note, even when one is sent', () => {
+  const r = validateRsvp({ coming: 'yes', adults: 1, children: 0, food: 'Самар', name: 'Б' });
+  assert.deepEqual(r, { ok: true, value: { coming: true, adults: 1, children: 0, name: 'Б' } });
 });
 
 import { fill } from '../logic.js';
@@ -324,9 +317,9 @@ test('a half-hour party length is allowed', () => {
   assert.deepEqual(countdown(START, startMs + 90 * 60 * 1000, 1.5), { state: 'ended' });
 });
 
-test('guest name and food note drop bidi and zero-width controls but keep emoji joiners', () => {
+test('guest name and rsvp name drop bidi and zero-width controls but keep emoji joiners', () => {
   assert.equal(guestName(`?to=${encodeURIComponent('Ба‮таа​⁦﻿')}`), 'Батаа');
-  const rsvp = (food) => validateRsvp({ coming: 'yes', adults: 1, name: 'Ах', food }).value.food;
+  const rsvp = (name) => validateRsvp({ coming: 'yes', adults: 1, name }).value.name;
   assert.equal(rsvp('‪энх‬'), 'энх');
   const family = '👨‍👩‍👧';
   assert.equal(rsvp(family), family);
