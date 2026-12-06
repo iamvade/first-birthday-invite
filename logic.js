@@ -251,7 +251,7 @@ export function validateRsvp(input = {}) {
   return result(errors, { coming, adults, children, name });
 }
 
-// "Охин {name}" + { name: 'Номин' } → "Охин Номин". Plain text in, plain text out.
+// "Охин {name}" + { name: 'Охин' } → "Охин Охин". Plain text in, plain text out.
 export function fill(template, values) {
   return String(template ?? '').replace(/\{(\w+)\}/g, (m, key) => (Object.prototype.hasOwnProperty.call(values, key) ? String(values[key]) : m));
 }
