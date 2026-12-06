@@ -29,3 +29,12 @@ test('the page names its own small icon, so the browser does not ask for /favico
 test('the send button names the status line, so a keyboard or screen reader user hears why it is off', () => {
   assert.match(html, /<button type="submit" class="btn" id="rsvp-send" aria-describedby="rsvp-status">/);
 });
+
+test('the submit handler returns at once while a send is running, before it reads or checks the form', () => {
+  const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  const handler = app.slice(app.indexOf("form.addEventListener('submit'"));
+  const guard = handler.search(/if \(state\.phase === 'sending'\) return;/);
+  assert.ok(guard > 0, 'app.js submit handler has the sending guard');
+  assert.ok(guard < handler.indexOf('validateRsvp('), 'the guard comes before the form is checked');
+  assert.ok(guard < handler.indexOf('saveRsvp('), 'the guard comes before the send');
+});
