@@ -86,16 +86,17 @@ Use a personal Google account, not a work or school one: an administrator there 
 5. Set **Execute as: Me** and **Who has access: Anyone**. It must be "Anyone", not "Anyone with Google account": guests are not signed in.
 6. Click **Deploy**. Google asks you to authorize. Choose your own account. Google then says "Google hasn't verified this app". That is expected: you wrote the script yourself and Google has not reviewed it. Before you go on, read what it asks for. It must say only that it wants to see and manage **spreadsheets this app is installed in** (this one spreadsheet). If it mentions all your spreadsheets, Drive, Gmail, Contacts or Calendar, click **Cancel** and tell the coordinator: the pasted code is not the code in this repository. If it is right, click **Advanced → Go to (project name) (unsafe) → Allow**.
    To undo it later: open <https://myaccount.google.com/permissions>, choose this script, and click **Remove access**.
-7. Copy the **Web app URL**. It looks like `https://script.google.com/macros/s/AKfycb…/exec` and must end in `/exec`. Put it in `content.js`, between the quotes of `repliesUrl: ''`, and commit, or send it to the coordinator to put in. Then test it on the real sheet, from the published page:
-   1. Send a reply with the name `=1+1 Батаа`. The page should say "Баярлалаа! Таныг хүлээж байна." and the "not sent yet" line should be gone.
-   2. In the sheet, a tab "Replies" appears with a header row and the reply.
-   3. On the same phone, change the name to `=HYPERLINK("https://example.com","x")` and send, then to `+1 -2 @x` and send. A new name makes a row of its own, so there are now three rows.
-   4. Each of the three names must show in the sheet exactly as typed: the same text, with no apostrophe you can see, no link and no number (not `2`, not a blue `x`, not `-1`). If any one does not, stop: do not send the link to guests, and tell the coordinator which name and what the cell shows.
-   5. Keep the name `+1 -2 @x`, change the answer to "Ирж чадахгүй" and send again. The page says "Баярлалаа! Хариуг тань шинэчилж, хүлээж авлаа.", and that row changes; no new row.
-   6. Delete the test rows (right-click the row number → Delete row) before sending the link to guests. The phone you tested on still shows the last test reply in the form; that is only in its browser. Clear the site's data in that browser, or use another phone, before replying as yourself.
-8. To change the script later: paste the new code, save, then **Deploy → Manage deployments**, click the pencil on your deployment, set **Version: New version**, and **Deploy**. The address stays the same, so `content.js` needs no change. (A "New deployment" would make a new address.)
+7. Copy the **Web app URL**. It looks like `https://script.google.com/macros/s/AKfycb…/exec` and must end in `/exec`. Send it to the coordinator in a private message. Do not put it in `content.js` yourself, and do not post it anywhere yet: until the test below has passed, the address must stay private, because the page and this repository are public.
+   The coordinator then tests your sheet with you:
+   1. The coordinator sends test replies to your sheet from a copy of the page on their own computer, not from the public page. Each has its own name, so each makes its own row. The names are: `=1+1 Батаа`, `=HYPERLINK("https://example.com","x")`, `+1 -2 @x`, `-2+3 Дулмаа`, `@SUM(1,1)`, `00123` and `12-19`.
+   2. Open your sheet. A tab "Replies" has appeared, with a header row and seven rows.
+   3. Look at the name in each row. Each must show exactly as typed: the same text, with no apostrophe you can see, no link, and no number or date in its place (not `2`, not a blue `x`, not `-1`, not `1`, not `123`, not a date such as 19 December). Tell the coordinator, row by row, that each name shows as typed.
+   4. The coordinator changes the answer of `+1 -2 @x` to "Ирж чадахгүй" and sends again. That same row changes; no new row appears.
+   5. If every row was right: delete the test rows (right-click the row number → Delete row) and tell the coordinator. Only then does the coordinator put the address in `content.js` and publish the page. Send the link to guests after that, not before. The test replies were sent from the coordinator's computer, so your own phone holds none of them.
+   6. If any one name does not show as typed: stop, and do not send the link to anyone. In Apps Script, click **Deploy → Manage deployments**, choose your deployment and click **Archive**: the address then stops writing to the sheet. Delete the test rows. Tell the coordinator which name it was and what the cell shows.
+8. To change the script later: paste the new code, save, then **Deploy → Manage deployments**, click the pencil on your deployment, set **Version: New version**, and **Deploy**. The address stays the same, so the page needs no change. (A "New deployment" would make a new address.)
 
-If the page says "Илгээж чадсангүй…" and no row appears, check step 5, and that the address in `content.js` ends in `/exec`. If the row does appear but the page still says "Илгээж чадсангүй…", the browser could not read the script's answer: replies are being saved, but guests are told to try again (each retry replaces their own row). If it says "Хариуг тань хүлээн авч чадсангүй…", the script refused the reply (most likely the sheet is full: see below). Tell the coordinator which phone and browser.
+If the page says "Илгээж чадсангүй…" and no row appears, check step 5, and that the address you sent ends in `/exec`. If the row does appear but the page still says "Илгээж чадсангүй…", the browser could not read the script's answer: replies are being saved, but guests are told to try again (each retry replaces their own row). If it says "Хариуг тань хүлээн авч чадсангүй…", the script refused the reply (most likely the sheet is full: see below). Tell the coordinator which phone and browser.
 
 ### Look at the sheet before the party
 
@@ -129,7 +130,7 @@ The address is not a secret. It is in `content.js`, and the repository and the p
 
 They cannot read the sheet or any reply: the script has no `doGet`, and its only answers are `{"ok":true}` (with `"updated"`) or `{"ok":false,"reason":"…"}`. The sheet itself stays private to your account. Text from guests is written with a leading apostrophe, so that Sheets keeps it as plain text and a name such as `=IMPORTDATA(…)` is not run as a formula; step 7 checks this on your real sheet.
 
-If rows from strangers ever show up, delete them, and in Apps Script deploy a new deployment (a new address) and put the new address in `content.js`; the old address then stops writing once you archive the old deployment in **Manage deployments**.
+If rows from strangers ever show up, delete them, and in Apps Script deploy a new deployment (a new address) and send the new address to the coordinator, who puts it in `content.js`; the old address then stops writing once you archive the old deployment in **Manage deployments**.
 
 ### Known limits
 
