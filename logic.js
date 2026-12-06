@@ -193,11 +193,13 @@ export const LIMITS = {
 };
 
 // Trim, collapse whitespace, drop control and invisible characters, cap by letters.
-// The soft hyphen, bidi marks, overrides and isolates, the Mongolian vowel
-// separator, zero-width space, word joiner, BOM and tag characters can flip
-// or hide text. The zero-width joiners (U+200C, U+200D) stay, because emoji
-// such as a family are built with them. apps-script/Code.gs has the same list.
-const INVISIBLE_RE = /[\u00AD\u061C\u180E\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF\u{E0000}-\u{E007F}]/gu;
+// The soft hyphen, bidi marks, overrides and isolates, zero-width space,
+// word joiner, BOM and tag characters can flip or hide text, and none of
+// them is part of a name in Mongolian, Cyrillic or Latin script. Kept: the
+// zero-width joiners (U+200C, U+200D), because emoji such as a family are
+// built with them, and the Mongolian vowel separator (U+180E), which names
+// in traditional script use. apps-script/Code.gs has the same list.
+const INVISIBLE_RE = /[\u00AD\u061C\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF\u{E0000}-\u{E007F}]/gu;
 
 export function cleanText(value, max) {
   let s = String(value ?? '').normalize('NFC').replace(INVISIBLE_RE, '');

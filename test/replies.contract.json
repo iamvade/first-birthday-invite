@@ -634,13 +634,13 @@
    }
   },
   {
-   "name": "invisible: U+180E Mongolian vowel separator is stripped",
+   "name": "a name in traditional Mongolian script keeps its U+180E vowel separator",
    "body": {
     "id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
     "coming": "yes",
     "adults": 2,
     "children": 1,
-    "name": "Ба᠎таа",
+    "name": "ᠰᠠᠷ᠎ᠠ",
     "trap": ""
    },
    "expect": {
@@ -649,12 +649,12 @@
      "coming": true,
      "adults": 2,
      "children": 1,
-     "name": "Батаа"
+     "name": "ᠰᠠᠷ᠎ᠠ"
     },
     "row": [
      "'2026-12-10 12:05:06",
      "'a1b2c3d4e5f60718293a4b5c6d7e8f90",
-     "'Батаа",
+     "'ᠰᠠᠷ᠎ᠠ",
      "'Ирнэ",
      2,
      1
