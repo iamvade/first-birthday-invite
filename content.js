@@ -117,13 +117,15 @@ export default {
     ],
 
     // How dates are written. {year}, {month}, {day}, {weekday} and {time}
-    // are filled in; {monthDay} is the monthDay line below.
+    // are filled in; {monthDay} is the monthDay line below. In `full`,
+    // \u00A0 is a space the line never breaks at, so on a narrow phone the
+    // day, weekday and time stay together on one line.
     dateWords: {
       weekdays: ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба'],
       weekdaysShort: ['НЯ', 'ДА', 'МЯ', 'ЛХ', 'ПҮ', 'БА', 'БЯ'], // calendar heading, Sunday first
       monthDay: '{month}-р сарын {day}',
       monthTitle: '{year} оны {month}-р сар',
-      full: '{year} оны {monthDay} · {weekday} · {time}',
+      full: '{year} оны {monthDay}\u00A0·\u00A0{weekday}\u00A0·\u00A0{time}',
     },
 
     dateTitle: 'Болох өдөр',
@@ -189,7 +191,8 @@ export default {
     // {contactName} and {contactPhone} come from `contact` above.
     notSentYet: 'Анхаар: хариу одоохондоо зөвхөн энэ утсанд хадгалагдана, бидэнд очихгүй. Бидэнд мэдэгдэхийн тулд {contactPhone} дугаарт залгана уу ({contactName}).',
     // The line under the reply form; the number after it is a call link.
-    contactLabel: 'Асуух зүйл байвал {contactName}:',
+    // The name stands on its own, so the line reads right for any name.
+    contactLabel: 'Асуух зүйл байвал залгана уу: {contactName},',
     sending: 'Илгээж байна…',
     sendFailed: 'Илгээж чадсангүй. Бичсэн зүйл тань хэвээр байна. Түр хүлээгээд дахин оролдоно уу.',
     errors: {
@@ -202,6 +205,10 @@ export default {
     },
 
     signOffTitle: 'ХҮНДЭТГЭСЭН',
+
+    // On the cover, only when the browser runs no scripts at all. index.html
+    // carries the same text; `npm test` checks they match.
+    noScript: 'Урилгыг бүтнээр нь үзэхийн тулд JavaScript-ийг асаана уу.',
 
     tabs: { invitation: 'Урилга', photos: 'Зураг', rsvp: 'Хариу', wishes: 'Ерөөл' },
     tabsLabel: 'Хэсгүүд',

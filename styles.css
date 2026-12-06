@@ -125,6 +125,11 @@ button, input, textarea { font: inherit; color: inherit; }
 .fallback { font-size: 15px; color: var(--muted); margin: -12px 0 20px; display: grid; gap: 10px; }
 .fallback-hosts { color: var(--ink); font-weight: 700; }
 .fallback-note { color: var(--ink); background: var(--soft); border-radius: 12px; padding: 10px 12px; }
+/* The "open in another browser" line only after about 8 seconds, so a guest
+   on a slow connection does not read it while the page is still loading.
+   A 0s animation is not motion, so it runs under reduced motion too. */
+.fallback-late { visibility: hidden; animation: fallback-late 0s 8s forwards !important; }
+@keyframes fallback-late { to { visibility: visible; } }
 @media (scripting: none) { .fallback-late { display: none; } }
 
 /* ---------- page column ---------- */
