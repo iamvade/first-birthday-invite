@@ -1,0 +1,649 @@
+{
+ "about": "Sample replies and what both sides must answer. test/contract.test.js runs the page's validateRsvp (logic.js) and the script's checkReply_ (apps-script/Code.gs) against every case not marked scriptOnly, and the script alone against the rest. `row` is the sheet row as the script writes it when the reply arrives at receivedAt: a leading apostrophe makes Sheets keep the cell as plain text.",
+ "receivedAt": "2026-12-10T04:05:06Z",
+ "cases": [
+  {
+   "name": "a family that is coming",
+   "body": {
+    "id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "coming": "yes",
+    "adults": 2,
+    "children": 1,
+    "name": "  Батаа  ",
+    "trap": ""
+   },
+   "expect": {
+    "ok": true,
+    "value": {
+     "coming": true,
+     "adults": 2,
+     "children": 1,
+     "name": "Батаа"
+    },
+    "row": [
+     "'2026-12-10 12:05:06",
+     "'a1b2c3d4e5f60718293a4b5c6d7e8f90",
+     "'Батаа",
+     "'Ирнэ",
+     2,
+     1
+    ]
+   }
+  },
+  {
+   "name": "not coming drops the head count",
+   "body": {
+    "id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "coming": "no",
+    "adults": 3,
+    "children": 2,
+    "name": "Сараа",
+    "trap": ""
+   },
+   "expect": {
+    "ok": true,
+    "value": {
+     "coming": false,
+     "adults": 0,
+     "children": 0,
+     "name": "Сараа"
+    },
+    "row": [
+     "'2026-12-10 12:05:06",
+     "'a1b2c3d4e5f60718293a4b5c6d7e8f90",
+     "'Сараа",
+     "'Ирж чадахгүй",
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "counts sent as text, children left empty",
+   "body": {
+    "id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "coming": "yes",
+    "adults": "3",
+    "children": "",
+    "name": "Батаа",
+    "trap": ""
+   },
+   "expect": {
+    "ok": true,
+    "value": {
+     "coming": true,
+     "adults": 3,
+     "children": 0,
+     "name": "Батаа"
+    },
+    "row": [
+     "'2026-12-10 12:05:06",
+     "'a1b2c3d4e5f60718293a4b5c6d7e8f90",
+     "'Батаа",
+     "'Ирнэ",
+     3,
+     0
+    ]
+   }
+  },
+  {
+   "name": "children only",
+   "body": {
+    "id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "coming": "yes",
+    "adults": 0,
+    "children": 2,
+    "name": "Батаа",
+    "trap": ""
+   },
+   "expect": {
+    "ok": true,
+    "value": {
+     "coming": true,
+     "adults": 0,
+     "children": 2,
+     "name": "Батаа"
+    },
+    "row": [
+     "'2026-12-10 12:05:06",
+     "'a1b2c3d4e5f60718293a4b5c6d7e8f90",
+     "'Батаа",
+     "'Ирнэ",
+     0,
+     2
+    ]
+   }
+  },
+  {
+   "name": "twenty of each is the most",
+   "body": {
+    "id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "coming": "yes",
+    "adults": 20,
+    "children": 20,
+    "name": "Батаа",
+    "trap": ""
+   },
+   "expect": {
+    "ok": true,
+    "value": {
+     "coming": true,
+     "adults": 20,
+     "children": 20,
+     "name": "Батаа"
+    },
+    "row": [
+     "'2026-12-10 12:05:06",
+     "'a1b2c3d4e5f60718293a4b5c6d7e8f90",
+     "'Батаа",
+     "'Ирнэ",
+     20,
+     20
+    ]
+   }
+  },
+  {
+   "name": "a formula-looking name is kept as text",
+   "body": {
+    "id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "coming": "yes",
+    "adults": 2,
+    "children": 1,
+    "name": "=HYPERLINK(\"http://x\",\"y\")",
+    "trap": ""
+   },
+   "expect": {
+    "ok": true,
+    "value": {
+     "coming": true,
+     "adults": 2,
+     "children": 1,
+     "name": "=HYPERLINK(\"http://x\",\"y\")"
+    },
+    "row": [
+     "'2026-12-10 12:05:06",
+     "'a1b2c3d4e5f60718293a4b5c6d7e8f90",
+     "'=HYPERLINK(\"http://x\",\"y\")",
+     "'Ирнэ",
+     2,
+     1
+    ]
+   }
+  },
+  {
+   "name": "names starting with +, - or @ are kept as text",
+   "body": {
+    "id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "coming": "yes",
+    "adults": 2,
+    "children": 1,
+    "name": "+976 @Бат -1",
+    "trap": ""
+   },
+   "expect": {
+    "ok": true,
+    "value": {
+     "coming": true,
+     "adults": 2,
+     "children": 1,
+     "name": "+976 @Бат -1"
+    },
+    "row": [
+     "'2026-12-10 12:05:06",
+     "'a1b2c3d4e5f60718293a4b5c6d7e8f90",
+     "'+976 @Бат -1",
+     "'Ирнэ",
+     2,
+     1
+    ]
+   }
+  },
+  {
+   "name": "a number-looking name stays text",
+   "body": {
+    "id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "coming": "yes",
+    "adults": 2,
+    "children": 1,
+    "name": "12-19",
+    "trap": ""
+   },
+   "expect": {
+    "ok": true,
+    "value": {
+     "coming": true,
+     "adults": 2,
+     "children": 1,
+     "name": "12-19"
+    },
+    "row": [
+     "'2026-12-10 12:05:06",
+     "'a1b2c3d4e5f60718293a4b5c6d7e8f90",
+     "'12-19",
+     "'Ирнэ",
+     2,
+     1
+    ]
+   }
+  },
+  {
+   "name": "invisible and control characters are stripped",
+   "body": {
+    "id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "coming": "yes",
+    "adults": 2,
+    "children": 1,
+    "name": "Ба‮таа​⁦﻿\u0007\n  Дорж",
+    "trap": ""
+   },
+   "expect": {
+    "ok": true,
+    "value": {
+     "coming": true,
+     "adults": 2,
+     "children": 1,
+     "name": "Батаа Дорж"
+    },
+    "row": [
+     "'2026-12-10 12:05:06",
+     "'a1b2c3d4e5f60718293a4b5c6d7e8f90",
+     "'Батаа Дорж",
+     "'Ирнэ",
+     2,
+     1
+    ]
+   }
+  },
+  {
+   "name": "emoji joiners stay",
+   "body": {
+    "id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "coming": "yes",
+    "adults": 2,
+    "children": 1,
+    "name": "Ээж 👨‍👩‍👧",
+    "trap": ""
+   },
+   "expect": {
+    "ok": true,
+    "value": {
+     "coming": true,
+     "adults": 2,
+     "children": 1,
+     "name": "Ээж 👨‍👩‍👧"
+    },
+    "row": [
+     "'2026-12-10 12:05:06",
+     "'a1b2c3d4e5f60718293a4b5c6d7e8f90",
+     "'Ээж 👨‍👩‍👧",
+     "'Ирнэ",
+     2,
+     1
+    ]
+   }
+  },
+  {
+   "name": "a long name is cut to 60 letters",
+   "body": {
+    "id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "coming": "yes",
+    "adults": 2,
+    "children": 1,
+    "name": "НННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННННН",
+    "trap": ""
+   },
+   "expect": {
+    "ok": true,
+    "value": {
+     "coming": true,
+     "adults": 2,
+     "children": 1,
+     "name": "НННННННННННННННННННННННННННННННННННННННННННННННННННННННННННН"
+    },
+    "row": [
+     "'2026-12-10 12:05:06",
+     "'a1b2c3d4e5f60718293a4b5c6d7e8f90",
+     "'НННННННННННННННННННННННННННННННННННННННННННННННННННННННННННН",
+     "'Ирнэ",
+     2,
+     1
+    ]
+   }
+  },
+  {
+   "name": "no answer",
+   "body": {
+    "id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "coming": "",
+    "adults": 2,
+    "children": 1,
+    "name": "Батаа",
+    "trap": ""
+   },
+   "expect": {
+    "ok": false,
+    "reason": "invalid",
+    "errors": {
+     "coming": "required"
+    }
+   }
+  },
+  {
+   "name": "an answer that is not yes or no",
+   "body": {
+    "id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "coming": "maybe",
+    "adults": 2,
+    "children": 1,
+    "name": "Батаа",
+    "trap": ""
+   },
+   "expect": {
+    "ok": false,
+    "reason": "invalid",
+    "errors": {
+     "coming": "required"
+    }
+   }
+  },
+  {
+   "name": "no name",
+   "body": {
+    "id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "coming": "yes",
+    "adults": 2,
+    "children": 1,
+    "name": "   ",
+    "trap": ""
+   },
+   "expect": {
+    "ok": false,
+    "reason": "invalid",
+    "errors": {
+     "name": "required"
+    }
+   }
+  },
+  {
+   "name": "a name of invisible characters only",
+   "body": {
+    "id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "coming": "yes",
+    "adults": 2,
+    "children": 1,
+    "name": "​‮﻿",
+    "trap": ""
+   },
+   "expect": {
+    "ok": false,
+    "reason": "invalid",
+    "errors": {
+     "name": "required"
+    }
+   }
+  },
+  {
+   "name": "a name that is not text",
+   "body": {
+    "id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "coming": "yes",
+    "adults": 2,
+    "children": 1,
+    "name": null,
+    "trap": ""
+   },
+   "expect": {
+    "ok": false,
+    "reason": "invalid",
+    "errors": {
+     "name": "required"
+    }
+   }
+  },
+  {
+   "name": "counts out of range",
+   "body": {
+    "id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "coming": "yes",
+    "adults": 21,
+    "children": -1,
+    "name": "Батаа",
+    "trap": ""
+   },
+   "expect": {
+    "ok": false,
+    "reason": "invalid",
+    "errors": {
+     "adults": "range",
+     "children": "range"
+    }
+   }
+  },
+  {
+   "name": "counts that are not whole numbers",
+   "body": {
+    "id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "coming": "yes",
+    "adults": "two",
+    "children": 1.5,
+    "name": "Батаа",
+    "trap": ""
+   },
+   "expect": {
+    "ok": false,
+    "reason": "invalid",
+    "errors": {
+     "adults": "range",
+     "children": "range"
+    }
+   }
+  },
+  {
+   "name": "coming with nobody",
+   "body": {
+    "id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "coming": "yes",
+    "adults": 0,
+    "children": 0,
+    "name": "Батаа",
+    "trap": ""
+   },
+   "expect": {
+    "ok": false,
+    "reason": "invalid",
+    "errors": {
+     "adults": "none"
+    }
+   }
+  },
+  {
+   "name": "everything missing",
+   "body": {
+    "id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "trap": ""
+   },
+   "expect": {
+    "ok": false,
+    "reason": "invalid",
+    "errors": {
+     "coming": "required",
+     "name": "required"
+    }
+   }
+  },
+  {
+   "name": "the hidden field filled in",
+   "scriptOnly": true,
+   "body": {
+    "id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "coming": "yes",
+    "adults": 2,
+    "children": 1,
+    "name": "Батаа",
+    "trap": "http://spam.example"
+   },
+   "expect": {
+    "ok": false,
+    "reason": "trap"
+   }
+  },
+  {
+   "name": "no reply id",
+   "scriptOnly": true,
+   "body": {
+    "coming": "yes",
+    "adults": 2,
+    "children": 1,
+    "name": "Батаа",
+    "trap": ""
+   },
+   "expect": {
+    "ok": false,
+    "reason": "bad_id"
+   }
+  },
+  {
+   "name": "a reply id that is too short",
+   "scriptOnly": true,
+   "body": {
+    "id": "abc",
+    "coming": "yes",
+    "adults": 2,
+    "children": 1,
+    "name": "Батаа",
+    "trap": ""
+   },
+   "expect": {
+    "ok": false,
+    "reason": "bad_id"
+   }
+  },
+  {
+   "name": "a reply id with other characters",
+   "scriptOnly": true,
+   "body": {
+    "id": "a1b2c3d4e5f6071829/a4b5c6d7e8f90",
+    "coming": "yes",
+    "adults": 2,
+    "children": 1,
+    "name": "Батаа",
+    "trap": ""
+   },
+   "expect": {
+    "ok": false,
+    "reason": "bad_id"
+   }
+  },
+  {
+   "name": "not JSON",
+   "scriptOnly": true,
+   "raw": "coming=yes&name=x",
+   "expect": {
+    "ok": false,
+    "reason": "bad_json"
+   }
+  },
+  {
+   "name": "JSON that is not an object",
+   "scriptOnly": true,
+   "raw": "[\"yes\"]",
+   "expect": {
+    "ok": false,
+    "reason": "bad_json"
+   }
+  },
+  {
+   "name": "an empty body",
+   "scriptOnly": true,
+   "raw": "",
+   "expect": {
+    "ok": false,
+    "reason": "bad_json"
+   }
+  },
+  {
+   "name": "a body over 4 KB",
+   "scriptOnly": true,
+   "body": {
+    "id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "coming": "yes",
+    "adults": 2,
+    "children": 1,
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "trap": ""
+   },
+   "expect": {
+    "ok": false,
+    "reason": "too_big"
+   }
+  }
+ ],
+ "sameIdTwice": {
+  "about": "The same reply id sent twice: the second answer replaces the first row. A different id adds a row.",
+  "steps": [
+   {
+    "body": {
+     "id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+     "coming": "yes",
+     "adults": 2,
+     "children": 1,
+     "name": "Батаа",
+     "trap": ""
+    },
+    "expect": {
+     "ok": true,
+     "updated": false
+    },
+    "rows": 1
+   },
+   {
+    "body": {
+     "id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+     "coming": "no",
+     "adults": 2,
+     "children": 1,
+     "name": "Батаа Д",
+     "trap": ""
+    },
+    "expect": {
+     "ok": true,
+     "updated": true
+    },
+    "rows": 1
+   },
+   {
+    "body": {
+     "id": "0123456789abcdef0123456789abcdef",
+     "coming": "yes",
+     "adults": 2,
+     "children": 1,
+     "name": "Сараа",
+     "trap": ""
+    },
+    "expect": {
+     "ok": true,
+     "updated": false
+    },
+    "rows": 2
+   }
+  ],
+  "finalRows": [
+   [
+    "'2026-12-10 12:05:06",
+    "'a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "'Батаа Д",
+    "'Ирж чадахгүй",
+    0,
+    0
+   ],
+   [
+    "'2026-12-10 12:05:06",
+    "'0123456789abcdef0123456789abcdef",
+    "'Сараа",
+    "'Ирнэ",
+    2,
+    1
+   ]
+  ]
+ }
+}

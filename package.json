@@ -4,6 +4,6 @@
   "type": "module",
   "description": "Phone-first invitation page for a first birthday party. Static files, no build step.",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test test/*.test.js"
   }
 }
