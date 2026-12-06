@@ -170,19 +170,31 @@ export default {
     // Shown on the reply form while replies are kept only on the guest's phone.
     // {contactName} and {contactPhone} come from `contact` above; with no
     // phone set, notSentYetNoPhone shows instead.
-    notSentYetNoPhone: 'Анхаар: хариу одоохондоо зөвхөн энэ утсанд хадгалагдана, бидэнд очихгүй.',
+    notSentYetNoPhone: 'Анхаар: хариу одоохондоо зөвхөн энэ утсанд хадгалагдана, бидэнд очихгүй. Бидэнд шууд хэлээрэй.',
     notSentYet: 'Анхаар: хариу одоохондоо зөвхөн энэ утсанд хадгалагдана, бидэнд очихгүй. Бидэнд мэдэгдэхийн тулд {contactPhone} дугаарт залгана уу ({contactName}).',
     // The line under the reply form; the number after it is a call link.
     // The name stands on its own, so the line reads right for any name.
     contactLabel: 'Асуух зүйл байвал залгана уу: {contactName},',
+    // The status line above the send button.
     sending: 'Илгээж байна…',
-    sendFailed: 'Илгээж чадсангүй. Бичсэн зүйл тань хэвээр байна. Түр хүлээгээд дахин оролдоно уу.',
+    // Could not send, and sending again may work (connection, slow answer, busy sheet).
+    sendFailed: 'Илгээж чадсангүй. Бичсэн зүйл тань хэвээр байна. Интернэтээ шалгаад дахин дарна уу. Хэд дахин оролдсон ч бүтэхгүй бол бидэнд шууд хэлнэ үү.',
+    // The sheet refused the reply, and sending again will not help (sheet full, for example).
+    sendRefused: 'Хариуг тань хүлээн авч чадсангүй. Бидэнд шууд хэлнэ үү.',
+    // The guest changed the form after sending: the change is not sent yet.
+    changedNotSent: 'Өөрчлөлтөө илгээнэ үү.',
+    // On a return visit, above the form filled with the last reply.
+    // returnSent: the sheet saved it; returnUnsent: the sheet never confirmed it;
+    // returnKept: replies stay on the guest's phone (no repliesUrl).
+    returnSent: 'Таны хариу хадгалагдсан байна. Өөрчлөх бол доорх хэсгийг засаад дахин илгээнэ үү.',
+    returnUnsent: 'Таны хариу бидэнд хараахан илгээгдээгүй байна. Доорх товчийг дарж илгээнэ үү.',
+    returnKept: 'Таны хариу энэ утсанд хадгалагдсан байна, бидэнд одоохондоо илгээгдээгүй.',
     errors: {
       required: 'Энэ хэсгийг бөглөнө үү.',
       name: 'Нэрээ бичнэ үү.',
       choose: 'Ирэх эсэхээ сонгоно уу.',
       range: '0-ээс 20 хүртэлх тоо оруулна уу.',
-      none: 'Хэдэн хүн ирэхийг оруулна уу.',
+      none: 'Ирнэ гэвэл хамгийн багадаа 1 хүн оруулна уу.',
     },
 
     signOffTitle: 'ХҮНДЭТГЭСЭН',
