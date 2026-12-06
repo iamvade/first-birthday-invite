@@ -253,7 +253,7 @@ input:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); 
 .row + .err { margin-top: -4px; }
 .when-coming > .row:not(:first-child), .row-field { border-top: 1px solid var(--line); }
 .row-field { padding-top: 10px; margin-top: 4px; }
-.card .row-field:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.card .row-field:first-child, .when-coming[hidden] + .row-field { border-top: 0; margin-top: 0; padding-top: 0; }
 .step { display: inline-flex; align-items: center; gap: 4px; }
 .step input {
   width: 48px; height: 44px; text-align: center; font-size: 18px; font-weight: 700;
