@@ -388,3 +388,11 @@ test('a phone number becomes a tel: link of its digits and a leading plus', () =
   assert.equal(telHref('нэг'), null);
   assert.equal(telHref(null), null);
 });
+
+test('a phone value with letters, commas or semicolons gives no tel: link', () => {
+  assert.equal(telHref('+976 0000 0000 ext=9'), null, 'letters would be glued onto the digits');
+  assert.equal(telHref('+976 0000 0000 дотуур 9'), null, 'Cyrillic letters too');
+  assert.equal(telHref('+976 0000 0000,9'), null, 'a comma is a dial pause');
+  assert.equal(telHref('+976 0000 0000;9'), null, 'a semicolon is a dial wait');
+  assert.equal(telHref(''), null, 'no number set');
+});

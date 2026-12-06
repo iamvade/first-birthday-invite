@@ -249,33 +249,50 @@ function showErrors(form, prefix, errors, messages = {}) {
   first?.focus();
 }
 
+// Focuses a status line and scrolls it fully into view above the fixed tab
+// bar. A plain focus() does not scroll a line that is already partly on
+// screen, and the line grows when its text changes, so this measures it
+// after the text is set and scrolls by what is still hidden.
+function reveal(el) {
+  if (document.activeElement !== el) el.focus({ preventScroll: true });
+  const gap = 12;
+  const bar = $('tabs').getBoundingClientRect().top;
+  const box = el.getBoundingClientRect();
+  let by = 0;
+  if (box.bottom > bar - gap) by = box.bottom - (bar - gap);
+  if (box.top - by < gap) by = box.top - gap;
+  if (by) window.scrollBy({ top: by, behavior: 'instant' });
+}
+
 // Disables the button while saving; keeps what was typed when saving fails.
 // Resolves true when saved, false when the save failed. The button is
 // disabled, so it loses focus: focus moves to the status line instead, which
-// then holds the thank-you or the error.
-async function submitWith(button, status, save) {
+// then holds the thank-you or the error. After a save the button is left
+// off when offAfterSave is set; after a failed save it is always back on.
+async function submitWith(button, status, save, { offAfterSave = false } = {}) {
   const hadFocus = document.activeElement === button;
   button.disabled = true;
   status.classList.remove('bad');
   status.textContent = T.sending;
-  if (hadFocus) status.focus();
+  if (hadFocus) reveal(status);
+  let saved = false;
   try {
     await save();
+    saved = true;
     status.textContent = '';
-    return true;
   } catch {
     status.classList.add('bad');
     status.textContent = T.sendFailed;
-    return false;
-  } finally {
-    button.disabled = false;
+    reveal(status);
   }
+  button.disabled = saved && offAfterSave;
+  return saved;
 }
 
 // Puts the thank-you in the status line and keeps focus there.
 function thank(status, kind) {
   status.textContent = thanksText(T.thanks, { sent: storage.REPLIES_SENT, kind });
-  if (document.activeElement !== status) status.focus();
+  reveal(status);
 }
 
 function counter(input, out, max) {
@@ -317,10 +334,7 @@ function renderWishes() {
     });
     if (!check.ok) return;
     const status = $('wish-status');
-    if (!(await submitWith($('wish-send'), status, () => storage.saveWish(check.value)))) {
-      if (document.activeElement !== status) status.focus();
-      return;
-    }
+    if (!(await submitWith($('wish-send'), status, () => storage.saveWish(check.value)))) return;
     show([check.value]);
     // Clear the form only if the guest did not type more while it was sending.
     if (form.elements.name.value === input.name && form.elements.text.value === input.text) {
@@ -342,10 +356,12 @@ function renderRsvp() {
   $('rsvp-prompt').textContent = fill(content.rsvpPrompt || '', { ...vars, date: by });
   $('rsvp-prompt').hidden = !content.rsvpPrompt;
 
+  // No line without a number; a number that cannot be dialled shows as text.
   const contact = $('contact');
-  const tel = telHref(content.contact?.phone);
-  if (tel) {
-    contact.append(fill(T.contactLabel, vars), ' ', h('a', { href: tel }, content.contact.phone));
+  const phone = String(content.contact?.phone ?? '').trim();
+  if (phone) {
+    const tel = telHref(phone);
+    contact.append(fill(T.contactLabel, vars), ' ', tel ? h('a', { href: tel }, phone) : phone);
     contact.hidden = false;
   }
 
@@ -398,12 +414,8 @@ function renderRsvp() {
     });
     if (!check.ok) return;
     const status = $('rsvp-status');
-    if (!(await submitWith(send, status, () => storage.saveRsvp(check.value)))) {
-      if (document.activeElement !== status) status.focus();
-      return;
-    }
+    if (!(await submitWith(send, status, () => storage.saveRsvp(check.value), { offAfterSave: true }))) return;
     thank(status, check.value.coming ? 'coming' : 'notComing');
-    send.disabled = true;
     sent = true;
   });
   form.addEventListener('input', changed);
