@@ -209,12 +209,6 @@ function renderProgramme() {
 
 // ---------- 6. first year ----------
 function renderFirstYear() {
-  const months = $('months');
-  for (const m of content.firstYear || []) {
-    const slot = h('div');
-    photoSlot(slot, m.photo, { label: m.label, alt: m.label });
-    months.append(h('li', {}, slot));
-  }
   const facts = $('facts');
   for (const f of content.facts || []) facts.append(h('li', {}, h('strong', {}, f.value), h('small', {}, f.label)));
 }
@@ -389,8 +383,8 @@ function renderSignOff() {
 // ---------- tab bar ----------
 function setupTabs() {
   const tabFor = {
-    invitation: 'invitation', date: 'invitation', place: 'invitation', programme: 'invitation',
-    'first-year': 'photos', closing: 'photos', rsvp: 'rsvp', signoff: 'rsvp',
+    invitation: 'invitation', date: 'place', place: 'place', programme: 'place',
+    'first-year': 'place', closing: 'rsvp', rsvp: 'rsvp', signoff: 'rsvp',
   };
   const sections = Object.keys(tabFor).map((id) => $(id));
   const links = [...document.querySelectorAll('#tabs a')];

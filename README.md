@@ -22,8 +22,8 @@ Open `content.js` in any text editor. It has one entry per thing on the page, ea
 - `durationHours`: how long the party lasts. The calendar file's end time, the "party is over" line and the `{hours}` in the programme chip all use it.
 - `rsvpBy`, `rsvpPrompt` and `rsvpPromptNoDate`: `rsvpBy` is `''` for no reply-by date, and the page then shows `rsvpPromptNoDate`. With a date such as `'2026-12-16'`, it shows `rsvpPrompt`, where `{date}` becomes "12-р сарын 16", in "Хариугаа {date} хүртэл өгнө үү." "хүртэл" takes the date as it is, so any date reads right.
 - `contact`: the name and phone number guests call. With `phone: ''` (now) there is no contact line, and the "not sent yet" line names nobody. When a phone is set, it shows under the reply form as a call link and in the "not sent yet" line, with no code change.
-- `photos` and `firstYear`: file names under `photos/`. Put the photos there with those names (`cover.jpg`, `wide.jpg`, `month-01.jpg` … `month-12.jpg`). Until a file is there, its dashed placeholder box shows.
-- `facts`, `programme`.
+- `photos`: file names under `photos/`. Put the two photos there with those names (`cover.jpg`, `wide.jpg`). Until a file is there, its dashed placeholder box shows.
+- `facts` (the three small facts in "Миний анхны жил"), `programme`.
 - `text.closingLine`: the warm line just before the reply form; `''` draws nothing there.
 - `music`: `null` for no music, or a file such as `'music/song.mp3'`. The music button only appears when a file is named, and it stays off until the guest turns it on.
 - `text`: every other word on the page, the Mongolian draft copy below included, and how dates are written (`dateWords`). `{name}` in a text becomes her name.
@@ -66,7 +66,7 @@ To try the page against the stand-in by hand, run `node test/support/stand-in.js
 
 ## Still needed
 
-- Photos: the cover, the wide photo and one per month. Until they are in `photos/`, the dashed placeholder boxes show.
+- Photos, two: the cover portrait and one wide photo. Until they are in `photos/`, the dashed placeholder boxes show.
 - Confirmation of the programme: the evening times in `content.js` are a draft.
 - Turning on replies: the owner's steps in "Turn on replies" below.
 
@@ -126,7 +126,7 @@ If rows from strangers ever show up, delete them, and in Apps Script deploy a ne
 2. **Invitation.** A wide photo, the invitation line and a short verse.
 3. **Date, countdown, place.** Month calendar with the day marked, start time, countdown, the venue and how to find it, map and add-to-calendar buttons.
 4. **Programme.** Six items, each with its own time.
-5. **Her first year.** One photo a month and three small facts.
+5. **Her first year.** Three small facts: 365 өдөр, 6 шүд, «аабаа» анхны үг.
 6. **Closing line.** One warm line before the reply form.
 7. **RSVP and sign-off.** Coming or not, number of adults and children, a reply-by date when one is set, the parents' names.
 
@@ -181,7 +181,7 @@ Chosen: Blush and gold. On the real page the text colours are a little darker th
 - **Send it about three weeks ahead; ask for replies 10 to 14 days before.** Source: [Evite](https://www.evite.com/blog/inspiration-ideas/babys-1st-birthday-party-guide/).
 - **Ask about food needs in the RSVP.** Not used: the owner left the food note off the form. Source: [Adobe Express](https://www.adobe.com/in/express/discover/messages/invitation/birthday/first).
 - **Put her photo on the invite.** Her photo is on the cover. Sources: [Greetings Island](https://www.greetingsisland.com/blog?p=2522), [Shutterfly](https://www.shutterfly.com/ideas/?p=40366).
-- **A monthly photo timeline and first-year facts.** Sources: [Hallmark](https://ideas.hallmark.com/?p=291871), [Minted](https://www.minted.com/lp/first-birthday-party-ideas).
+- **A monthly photo timeline and first-year facts.** The facts are used; the monthly photos were dropped at the owner's request. Sources: [Hallmark](https://ideas.hallmark.com/?p=291871), [Minted](https://www.minted.com/lp/first-birthday-party-ideas).
 - **Themes popular for girls in 2026:** berry, "Onederful" pink with flowers, bunny, pastel fairytale. Sources: [The Bash](https://www.thebash.com/articles/1st-birthday-party-themes), [Minted](https://www.minted.com/lp/girl-first-birthday-party-ideas), [Paperless Post](https://www.paperlesspost.com/blog/first-birthday-party-themes-and-ideas/).
 - **Plan the food for the adults.** A one-year-old's guests are mostly grown-ups. Source: [Hallmark](https://ideas.hallmark.com/articles/birthday-ideas/1st-birthday-ideas/).
 
@@ -191,7 +191,7 @@ No ready Mongolian wording for a first-birthday invite turned up in the search, 
 
 Two routes:
 
-- **eventy.mn.** Its basic package is 30,000₮ for one event, as read from its package page in December 2026. The package lists 20+ templates, guest replies with head count, 10 photos and one song, map, programme, gift account and wishes. The site also advertises a guest's own name on each invite; the package page does not say whether that is included. It is free to create and try, and you pay once you are happy with it. The limits: its templates, and 10 photos, so the 12-month strip would be one collage image.
+- **eventy.mn.** Its basic package is 30,000₮ for one event, as read from its package page in December 2026. The package lists 20+ templates, guest replies with head count, 10 photos and one song, map, programme, gift account and wishes. The site also advertises a guest's own name on each invite; the package page does not say whether that is included. It is free to create and try, and you pay once you are happy with it. The limits: its templates, and 10 photos.
 - **Our own page.** A page of our own, built here. Full control of the look and sections; the RSVPs need somewhere to be saved.
 
 Decided: our own page, in Blush and gold, hosted on GitHub Pages.

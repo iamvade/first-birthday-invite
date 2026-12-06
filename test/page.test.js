@@ -1,0 +1,19 @@
+// The page's fixed structure in index.html and its words in content.js.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import content from '../content.js';
+
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+
+test('the tab bar points at the invitation, the place and the reply form', () => {
+  const tabs = [...html.matchAll(/<a href="#([\w-]+)" data-tab="(\w+)"><span data-t="tabs\.(\w+)">/g)].map((m) => m.slice(1));
+  assert.deepEqual(tabs, [['invitation', 'invitation', 'invitation'], ['place', 'place', 'place'], ['rsvp', 'rsvp', 'rsvp']]);
+  assert.deepEqual(content.text.tabs, { invitation: 'Урилга', place: 'Байршил', rsvp: 'Хариу' });
+});
+
+test('her first year shows the three facts and no month-by-month photos', () => {
+  assert.ok(!/id="months"/.test(html));
+  assert.equal(content.firstYear, undefined);
+  assert.deepEqual(content.facts.map((f) => `${f.value} ${f.label}`), ['365 өдөр', '6 шүд', '«аабаа» анхны үг']);
+});
