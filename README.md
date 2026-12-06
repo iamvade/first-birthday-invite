@@ -34,6 +34,8 @@ Keep the quotes and the commas at line ends.
 
 One more place: the cover in `index.html` carries the name, date, venue, address and the parents' names as plain text, for a phone whose browser never runs the script. When you change those in `content.js`, change them there too. `npm test` fails if the two differ.
 
+GitHub runs `npm test` on every push and pull request. A red cross after editing `content.js` usually means the cover's fallback text in `index.html` needs the same edit.
+
 A guest's own link is the page address plus `?to=` and their name, for example `…/first-birthday-invite/?to=Батаа`. The cover then reads "Хүндэт Батаа танд урилга ирлээ". Without it, the cover reads "Танд урилга ирлээ".
 
 ## Preview locally
