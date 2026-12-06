@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#a34560">
+<title>Урилга</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app.js"></script>
+</head>
+<body class="locked">
+<!-- 1. Cover: sits over the page until "Урилга нээх" is pressed. -->
+<section id="cover" class="cover" aria-labelledby="cover-name">
+  <div class="cover-card">
+    <p class="guest" id="greeting"></p>
+    <div class="portrait" id="cover-photo"></div>
+    <h1 class="name serif" id="cover-name"></h1>
+    <p class="sub" data-t="turnsOne"></p>
+    <div class="orn" aria-hidden="true"><i></i><i></i></div>
+    <p class="when" id="cover-date"></p>
+    <button type="button" class="btn" id="open"><span data-t="open"></span> <span aria-hidden="true">›</span></button>
+  </div>
+</section>
+
+<div class="app" id="app" inert>
+  <button type="button" class="music" id="music" aria-pressed="false" hidden>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+    <span class="visually-hidden" id="music-label"></span>
+  </button>
+
+  <main id="page">
+    <!-- 2. Invitation -->
+    <section id="invitation" class="sec" aria-labelledby="invitation-title" tabindex="-1">
+      <div class="hero" id="wide-photo">
+        <h2 class="ttl serif" id="invitation-title" data-t="photoTitle"></h2>
+      </div>
+      <div class="orn" aria-hidden="true"><i></i><i></i></div>
+      <p class="invite serif" id="invitation-line"></p>
+      <p class="verse" id="verse"></p>
+    </section>
+
+    <!-- 3. Date and countdown -->
+    <section id="date" class="sec" aria-labelledby="date-title">
+      <h2 class="kicker" id="date-title" data-t="dateTitle"></h2>
+      <p class="month serif" id="month-title" aria-hidden="true"></p>
+      <div class="cal" id="calendar" aria-hidden="true"></div>
+      <p class="date-words" id="date-words"></p>
+      <p class="time serif" id="start-time" aria-hidden="true"></p>
+      <div class="orn" aria-hidden="true"><i></i><i></i></div>
+      <h3 class="kicker" id="countdown-title" data-t="countdownTitle"></h3>
+      <div class="count" id="countdown" role="timer" aria-labelledby="countdown-title"></div>
+      <p class="today" id="today" hidden></p>
+    </section>
+
+    <!-- 4. Place -->
+    <section id="place" class="sec" aria-labelledby="place-title">
+      <h2 class="kicker" id="place-title" data-t="placeTitle"></h2>
+      <p class="addr"><span id="venue"></span><small id="address"></small></p>
+      <div class="two">
+        <a class="btn" id="map-link" target="_blank" rel="noopener noreferrer"><span data-t="showMap"></span></a>
+        <button type="button" class="btn ghost" id="add-calendar"><span data-t="addToCalendar"></span></button>
+      </div>
+    </section>
+
+    <!-- 5. Programme -->
+    <section id="programme" class="sec" aria-labelledby="programme-title">
+      <h2 class="kicker" id="programme-title" data-t="programmeTitle"></h2>
+      <ol class="tl" id="programme-list"></ol>
+      <ul class="chips" id="programme-chips"></ul>
+    </section>
+
+    <!-- 6. Her first year -->
+    <section id="first-year" class="sec" aria-labelledby="first-year-title">
+      <h2 class="kicker" id="first-year-title" data-t="firstYearTitle"></h2>
+      <ul class="months" id="months"></ul>
+      <ul class="stats" id="facts"></ul>
+    </section>
+
+    <!-- 7. Gift line -->
+    <section id="gift" class="sec gift" data-label="giftLabel">
+      <div class="orn orn-big" aria-hidden="true"><i></i><i></i></div>
+      <p class="serif" data-t="gift"></p>
+    </section>
+
+    <!-- 8. Wishes -->
+    <section id="wishes" class="sec" aria-labelledby="wishes-title">
+      <h2 class="kicker" id="wishes-title" data-t="wishesTitle"></h2>
+      <p class="hint" data-t="wishesPrompt"></p>
+      <ul class="wish-list" id="wish-list" aria-live="polite"></ul>
+      <form class="card form" id="wish-form" novalidate>
+        <p class="notice" data-notice hidden></p>
+        <div class="field">
+          <label for="wish-name" data-t="wishName"></label>
+          <input id="wish-name" name="name" type="text" autocomplete="name" required>
+          <p class="err" id="wish-name-err" hidden></p>
+        </div>
+        <div class="field">
+          <label for="wish-text" data-t="wishText"></label>
+          <textarea id="wish-text" name="text" rows="4" required></textarea>
+          <p class="counter" id="wish-text-count" aria-hidden="true"></p>
+          <p class="err" id="wish-text-err" hidden></p>
+        </div>
+        <p class="status" id="wish-status" role="status"></p>
+        <button type="submit" class="btn" id="wish-send"><span data-t="wishSend"></span></button>
+      </form>
+    </section>
+
+    <!-- 9. RSVP -->
+    <section id="rsvp" class="sec" aria-labelledby="rsvp-title">
+      <h2 class="kicker" id="rsvp-title" data-t="rsvpTitle"></h2>
+      <p class="hint" id="rsvp-prompt"></p>
+      <form class="form" id="rsvp-form" novalidate>
+        <p class="notice" data-notice hidden></p>
+        <fieldset class="choice" aria-describedby="rsvp-coming-err">
+          <legend class="visually-hidden" data-t="rsvpTitle"></legend>
+          <label class="choice-opt"><input type="radio" name="coming" value="yes"><span data-t="coming"></span></label>
+          <label class="choice-opt"><input type="radio" name="coming" value="no"><span data-t="notComing"></span></label>
+        </fieldset>
+        <p class="err" id="rsvp-coming-err" hidden></p>
+        <div class="card">
+          <div class="when-coming" id="when-coming">
+            <div class="row">
+              <label for="rsvp-adults" data-t="adults"></label>
+              <span class="step">
+                <button type="button" class="step-btn" data-step="-1" data-for="rsvp-adults"><span aria-hidden="true">−</span><span class="visually-hidden" data-step-label></span></button>
+                <input id="rsvp-adults" name="adults" type="number" inputmode="numeric" min="0" max="20" step="1" value="1">
+                <button type="button" class="step-btn" data-step="1" data-for="rsvp-adults"><span aria-hidden="true">+</span><span class="visually-hidden" data-step-label></span></button>
+              </span>
+            </div>
+            <p class="err" id="rsvp-adults-err" hidden></p>
+            <div class="row">
+              <label for="rsvp-children" data-t="children"></label>
+              <span class="step">
+                <button type="button" class="step-btn" data-step="-1" data-for="rsvp-children"><span aria-hidden="true">−</span><span class="visually-hidden" data-step-label></span></button>
+                <input id="rsvp-children" name="children" type="number" inputmode="numeric" min="0" max="20" step="1" value="0">
+                <button type="button" class="step-btn" data-step="1" data-for="rsvp-children"><span aria-hidden="true">+</span><span class="visually-hidden" data-step-label></span></button>
+              </span>
+            </div>
+            <p class="err" id="rsvp-children-err" hidden></p>
+            <div class="field row-field">
+              <label for="rsvp-food" data-t="food"></label>
+              <textarea id="rsvp-food" name="food" rows="2" aria-describedby="rsvp-food-hint"></textarea>
+              <p class="counter" id="rsvp-food-hint"></p>
+            </div>
+          </div>
+          <div class="field row-field">
+            <label for="rsvp-name" data-t="rsvpName"></label>
+            <input id="rsvp-name" name="name" type="text" autocomplete="name" required>
+            <p class="err" id="rsvp-name-err" hidden></p>
+          </div>
+        </div>
+        <p class="status" id="rsvp-status" role="status"></p>
+        <button type="submit" class="btn" id="rsvp-send"><span data-t="rsvpSend"></span></button>
+      </form>
+    </section>
+
+    <!-- 10. Sign-off -->
+    <section id="signoff" class="sec sign" aria-labelledby="signoff-title">
+      <div class="orn" aria-hidden="true"><i></i><i></i></div>
+      <h2 class="sign-title" id="signoff-title" data-t="signOffTitle"></h2>
+      <p class="serif" id="signoff-names"></p>
+    </section>
+  </main>
+
+  <nav class="tabs" id="tabs">
+    <a href="#invitation" data-tab="invitation"><span data-t="tabs.invitation"></span></a>
+    <a href="#first-year" data-tab="photos"><span data-t="tabs.photos"></span></a>
+    <a href="#rsvp" data-tab="rsvp"><span data-t="tabs.rsvp"></span></a>
+    <a href="#wishes" data-tab="wishes"><span data-t="tabs.wishes"></span></a>
+  </nav>
+</div>
+
+<noscript><p class="noscript">Урилгыг үзэхийн тулд JavaScript-ийг асаана уу.</p></noscript>
+</body>
+</html>

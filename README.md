@@ -2,17 +2,56 @@
 
 A phone-first invitation page for a one-year-old girl's birthday party, for family and friends.
 
-`mockup/index.html` is the mockup: seven screens of one scrolling invite, with three colour themes to compare. Open it in a browser. Everything in it is example content.
+- `index.html` is the real page: one scrolling invitation a guest opens on a phone, in the Blush and gold theme. It uses `styles.css`, `app.js`, `logic.js` and `storage.js`, and takes every word, date and photo name from `content.js`.
+- `mockup/index.html` is the mockup the page was built from: seven screens side by side, with three colour themes to compare.
+
+Everything in both is example content.
 
 ## Status
 
 - Mockup with example content: done.
-- Real content (name, date, venue, photos, hosts): to come.
-- Build: not decided. See "Where to build it".
+- Real page with example content: built (Blush and gold, our own page).
+- Real content (name, date, venue, photos, hosts): to come. It all goes in `content.js`.
+- Where replies are saved: RSVPs and wishes stay in the guest's own browser for now, and both forms say so. A Google Sheet adapter is the next step; it replaces `storage.js` and nothing else.
+- Hosting: GitHub Pages, as a project site. All paths are relative, and `.nojekyll` is at the root.
+
+## Change the content
+
+Open `content.js` in any text editor. It has one entry per thing on the page, each with a comment saying what it is:
+
+- `name`, `signOff`, `venue`, `address`, `mapUrl` (a Google Maps link).
+- `start`: date and start time in one value, in Ulaanbaatar time, kept in this exact shape: `'2027-03-13T12:00:00+08:00'`. The cover, the calendar, the countdown and the calendar file all come from it.
+- `rsvpBy` and `rsvpPrompt`: `{date}` in the prompt becomes "3-р сарын 1". The ending after it (`-нээс`) changes with the number, so check it when you change the date.
+- `photos` and `firstYear`: file names under `photos/`. Put the photos there with those names (`cover.jpg`, `wide.jpg`, `month-01.jpg` … `month-12.jpg`). Until a file is there, its dashed placeholder box shows.
+- `facts`, `programme`, `wishes` (the example wishes shown before any guest writes one).
+- `music`: `null` for no music, or a file such as `'music/song.mp3'`. The music button only appears when a file is named, and it stays off until the guest turns it on.
+- `text`: every other word on the page, the Mongolian draft copy below included. `{name}` in a text becomes her name.
+
+Keep the quotes and the commas at line ends. Nothing else needs to change.
+
+A guest's own link is the page address plus `?to=` and their name, for example `…/first-birthday-invite/?to=Батаа`. The cover then reads "Хүндэт Батаа танд урилга ирлээ". Without it, the cover reads "Танд урилга ирлээ".
+
+## Preview locally
+
+The page uses JavaScript modules, so it must be served, not opened as a file:
+
+```sh
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000/> (and <http://localhost:8000/mockup/> for the mockup). Use your browser's phone view to see it at phone width.
+
+## Tests
+
+```sh
+npm test
+```
+
+Runs the `node --test` tests in `test/` for the logic in `logic.js`: the month calendar, the written-out date, the countdown, the calendar file, the guest name from the link, and the form input limits. There are no dependencies to install.
 
 ## Example content, to replace
 
-| What | Example in the mockup |
+| What | Example in the mockup and `content.js` |
 |---|---|
 | Her name | Номин |
 | Parents in the sign-off | Аав Тэмүүлэн, ээж Сарнай |
@@ -76,6 +115,8 @@ Programme:
 | Berry | Strawberry red, pink and leaf green | `#c8323f` |
 | Garden | Sage green, cream and terracotta | `#56765a` |
 
+Chosen: Blush and gold. On the real page the text colours are a little darker than in the mockup so every text reaches 4.5:1 contrast: accent `#a34560`, muted `#765f5a`, gold `#7f6226`.
+
 ## Ideas taken from research
 
 - **Keep it to one or two hours, around her nap.** Babies get fussy in longer parties. Sources: [Pampers](https://www.pampers.com/en-us/toddler/parenting-life/article/your-babys-first-birthday), [Evite](https://www.evite.com/blog/inspiration-ideas/babys-1st-birthday-party-guide/).
@@ -96,11 +137,12 @@ Two routes:
 - **eventy.mn.** Its basic package is 30,000₮ for one event, as read from its package page in December 2026. The package lists 20+ templates, guest replies with head count, 10 photos and one song, map, programme, gift account and wishes. The site also advertises a guest's own name on each invite; the package page does not say whether that is included. It is free to create and try, and you pay once you are happy with it. The limits: its templates, and 10 photos, so the 12-month strip would be one collage image.
 - **Our own page.** This mockup turned into a real page. Full control of the look and sections; the RSVP and wishes need somewhere to be saved.
 
+Decided: our own page, in Blush and gold, hosted on GitHub Pages.
+
 ## Still needed
 
 1. Her name and the parents' names for the sign-off.
-2. Date, start time and venue, with floor and parking.
+2. Date, start time and venue, with floor, parking and a map link.
 3. Photos: one portrait for the cover, one wide, and one per month if the first-year strip stays.
-4. The colour theme.
-5. Phone number or reply-by date for RSVPs.
-6. Which route to build on.
+4. Reply-by date for RSVPs.
+5. The storage adapter that saves RSVPs and wishes to the Google Sheet.
