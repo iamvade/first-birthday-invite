@@ -267,6 +267,25 @@ export function validateWish(input = {}) {
   return result(errors, { name, text });
 }
 
+// Saved wishes from any storage adapter are untrusted: anything that is not
+// a list gives no wishes, and each item must pass validateWish.
+export function cleanWishList(list) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .filter((w) => w !== null && typeof w === 'object')
+    .map((w) => validateWish(w))
+    .filter((r) => r.ok)
+    .map((r) => r.value);
+}
+
+// One key per name and text, so a wish shown once is not shown twice.
+export function wishKey(wish) {
+  return JSON.stringify([
+    cleanText(wish?.name, LIMITS.name),
+    cleanText(wish?.text, LIMITS.wish, { multiline: true }),
+  ]);
+}
+
 // "Охин {name}" + { name: 'Номин' } → "Охин Номин". Plain text in, plain text out.
 export function fill(template, values) {
   return String(template ?? '').replace(/\{(\w+)\}/g, (m, key) => (key in values ? String(values[key]) : m));

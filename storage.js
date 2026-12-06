@@ -11,7 +11,7 @@
 // localStorage (or in memory when that is blocked). The real adapter
 // replaces this file and nothing else.
 
-import { validateRsvp, validateWish } from './logic.js';
+import { validateRsvp, validateWish, cleanWishList } from './logic.js';
 
 export const REPLIES_SENT = false;
 
@@ -57,8 +57,6 @@ export async function saveWish(wish) {
 }
 
 export async function listWishes() {
-  const list = read(KEYS.wishes, []);
-  if (!Array.isArray(list)) return [];
   // Stored data is untrusted too: re-check each entry before showing it.
-  return list.map((w) => validateWish(w)).filter((r) => r.ok).map((r) => r.value);
+  return cleanWishList(read(KEYS.wishes, []));
 }

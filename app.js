@@ -6,7 +6,7 @@ import content from './content.js';
 import * as storage from './storage.js';
 import {
   monthGrid, monthTitle, monthDay, writtenDate, startTime, countdown,
-  icsText, guestName, fill, LIMITS, validateRsvp, validateWish,
+  icsText, guestName, fill, LIMITS, validateRsvp, validateWish, cleanWishList, wishKey,
 } from './logic.js';
 
 const T = content.text;
@@ -261,7 +261,17 @@ function wishItem(w) {
 
 function renderWishes() {
   const list = $('wish-list');
-  for (const w of content.wishes || []) list.append(wishItem(w));
+  // Each wish shows once, even when a remote list arrives after the guest's own.
+  const shown = new Set();
+  const show = (wishes) => {
+    for (const w of cleanWishList(wishes)) {
+      const key = wishKey(w);
+      if (shown.has(key)) continue;
+      shown.add(key);
+      list.append(wishItem(w));
+    }
+  };
+  show(content.wishes);
 
   const form = $('wish-form');
   form.elements.name.maxLength = LIMITS.name;
@@ -274,7 +284,7 @@ function renderWishes() {
     if (!check.ok) return;
     const status = $('wish-status');
     if (!(await submitWith($('wish-send'), status, () => storage.saveWish(check.value)))) return;
-    list.append(wishItem(check.value));
+    show([check.value]);
     form.reset();
     form.elements.text.dispatchEvent(new Event('input'));
     status.textContent = T.wishThanks;
@@ -282,7 +292,7 @@ function renderWishes() {
 
   // Saved wishes load in the background; the form works meanwhile.
   storage.listWishes()
-    .then((saved) => { for (const w of saved || []) list.append(wishItem(w)); })
+    .then(show)
     .catch(() => { /* Saved wishes could not be read; the examples still show. */ });
 }
 

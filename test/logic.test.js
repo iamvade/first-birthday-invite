@@ -321,3 +321,32 @@ test('a half-hour party length is allowed', () => {
   assert.ok(lines.includes('DTEND;TZID=Asia/Ulaanbaatar:20270313T133000'));
   assert.deepEqual(countdown(START, startMs + 90 * 60 * 1000, 1.5), { state: 'ended' });
 });
+
+import { cleanWishList, wishKey } from '../logic.js';
+
+test('saved wishes from storage keep only valid items, cleaned', () => {
+  const list = cleanWishList([
+    { name: ' Эмээ ', text: ' Эрүүл энх өсөөрэй ', savedAt: 'x' },
+    null,
+    'text',
+    { name: 'Б' },
+    { text: 'нэргүй' },
+    { name: 'Ах', text: 42 },
+  ]);
+  assert.deepEqual(list, [
+    { name: 'Эмээ', text: 'Эрүүл энх өсөөрэй' },
+    { name: 'Ах', text: '42' },
+  ]);
+});
+
+test('saved wishes that are not a list show no wishes', () => {
+  for (const bad of [null, undefined, {}, 'x', 7, { length: 1, 0: { name: 'a', text: 'b' } }]) {
+    assert.deepEqual(cleanWishList(bad), []);
+  }
+});
+
+test('a wish key is the same for the same name and text, after cleaning', () => {
+  assert.equal(wishKey({ name: ' Эмээ', text: 'Энх ' }), wishKey({ name: 'Эмээ', text: 'Энх' }));
+  assert.notEqual(wishKey({ name: 'Эмээ', text: 'Энх' }), wishKey({ name: 'Эмээ Энх', text: '' }));
+  assert.notEqual(wishKey({ name: 'а', text: 'бв' }), wishKey({ name: 'аб', text: 'в' }));
+});
