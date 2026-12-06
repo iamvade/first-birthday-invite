@@ -370,7 +370,7 @@ function renderSignOff() {
 function setupTabs() {
   const tabFor = {
     invitation: 'invitation', date: 'place', place: 'place', programme: 'place',
-    'first-year': 'place', closing: 'rsvp', rsvp: 'rsvp', signoff: 'rsvp',
+    'first-year': 'place', closing: 'place', rsvp: 'rsvp', signoff: 'rsvp',
   };
   const sections = Object.keys(tabFor).map((id) => $(id));
   const links = [...document.querySelectorAll('#tabs a')];
