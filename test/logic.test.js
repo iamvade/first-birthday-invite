@@ -350,3 +350,14 @@ test('a wish key is the same for the same name and text, after cleaning', () => 
   assert.notEqual(wishKey({ name: 'Эмээ', text: 'Энх' }), wishKey({ name: 'Эмээ Энх', text: '' }));
   assert.notEqual(wishKey({ name: 'а', text: 'бв' }), wishKey({ name: 'аб', text: 'в' }));
 });
+
+test('guest name and wishes drop bidi and zero-width controls but keep emoji joiners', () => {
+  assert.equal(guestName(`?to=${encodeURIComponent('Ба‮таа​⁦﻿')}`), 'Батаа');
+  assert.equal(validateWish({ name: 'А‏х', text: '‪энх‬' }).value.text, 'энх');
+  const family = '👨‍👩‍👧';
+  assert.equal(validateWish({ name: 'Ах', text: family }).value.text, family);
+});
+
+test('fill ignores names that only exist on every object', () => {
+  assert.equal(fill('{constructor} {toString} {name}', { name: 'Н' }), '{constructor} {toString} Н');
+});

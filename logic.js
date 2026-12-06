@@ -194,9 +194,14 @@ export const LIMITS = {
   people: 20,
 };
 
-// Trim, collapse whitespace, drop control characters, cap by letters.
+// Trim, collapse whitespace, drop control and invisible characters, cap by letters.
+// Bidi overrides and isolates, zero-width space and marks, and the BOM can
+// flip or hide text. The zero-width joiners (U+200C, U+200D) stay, because
+// emoji such as a family are built with them.
+const INVISIBLE_RE = /[\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g;
+
 export function cleanText(value, max, { multiline = false } = {}) {
-  let s = String(value ?? '').normalize('NFC');
+  let s = String(value ?? '').normalize('NFC').replace(INVISIBLE_RE, '');
   if (multiline) {
     s = s.replace(/\r\n?/g, '\n')
       .replace(/[\u0000-\u0009\u000B-\u001F\u007F-\u009F]/g, '')
@@ -288,5 +293,5 @@ export function wishKey(wish) {
 
 // "Охин {name}" + { name: 'Номин' } → "Охин Номин". Plain text in, plain text out.
 export function fill(template, values) {
-  return String(template ?? '').replace(/\{(\w+)\}/g, (m, key) => (key in values ? String(values[key]) : m));
+  return String(template ?? '').replace(/\{(\w+)\}/g, (m, key) => (Object.prototype.hasOwnProperty.call(values, key) ? String(values[key]) : m));
 }
