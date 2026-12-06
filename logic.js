@@ -304,8 +304,11 @@ export function thanksText(thanks, { sent, kind }) {
 }
 
 // "+976 0000-0000" → "tel:+97600000000"; null when it is not a phone number.
+// A value with letters, commas or semicolons ("ext=9", a dial pause) gives
+// null, so a wrong value in content.js is shown as text and never dialled.
 export function telHref(phone) {
   const s = String(phone ?? '').trim();
+  if (/[\p{L},;]/u.test(s)) return null;
   const digits = s.replace(/\D/g, '');
   if (digits.length < 4) return null;
   return `tel:${s.startsWith('+') ? '+' : ''}${digits}`;
