@@ -12,7 +12,7 @@ const WORDS = {
 };
 const HOURS = 2;
 
-test('month grid for March 2027 matches the mockup calendar, week starting Sunday', () => {
+test('month grid for March 2027 has the right days, week starting Sunday', () => {
   const g = monthGrid('2027-03-13T12:00:00+08:00');
   assert.equal(g.year, 2027);
   assert.equal(g.month, 3);
@@ -47,7 +47,7 @@ test('month grid uses the date written in the value, not the guest timezone', ()
 
 import { writtenDate } from '../logic.js';
 
-test('written date matches the mockup cover line', () => {
+test('written date reads as the cover line', () => {
   assert.equal(writtenDate('2027-03-13T12:00:00+08:00', WORDS), '2027 оны 3-р сарын 13 · Бямба · 12:00');
 });
 

@@ -1,4 +1,4 @@
-/* Blush and gold. Text colours are darkened from the mockup so every
+/* Blush and gold. Text colours are darkened from the first design so every
    text/background pair reaches 4.5:1 (checked against bg, card and soft). */
 :root {
   --bg: #fbf5f0;
