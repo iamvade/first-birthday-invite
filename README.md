@@ -10,7 +10,7 @@ The page has the real details; the photos are still to come (see "Still needed" 
 
 - Real page: built (Blush and gold, our own page), with the real details in `content.js`.
 - Still needed: see the list below.
-- Where replies are saved: RSVPs stay in the guest's own browser for now, and the reply form says so. A Google Sheet adapter is the next step; it replaces `storage.js` and nothing else.
+- Where replies are saved: built to go to a Google Sheet through a small Apps Script web app (`apps-script/Code.gs`). Until its address is in `content.js`, replies stay in the guest's own browser and the reply form says so. See "Turn on replies".
 - Hosting: GitHub Pages, as a project site. All paths are relative, and `.nojekyll` is at the root.
 
 ## Change the content
@@ -27,13 +27,14 @@ Open `content.js` in any text editor. It has one entry per thing on the page, ea
 - `text.closingLine`: the warm line just before the reply form; `''` draws nothing there.
 - `music`: `null` for no music, or a file such as `'music/song.mp3'`. The music button only appears when a file is named, and it stays off until the guest turns it on.
 - `text`: every other word on the page, the Mongolian draft copy below included, and how dates are written (`dateWords`). `{name}` in a text becomes her name.
-- `text.thanks`: the thank-you lines after a send. `kept` shows while replies stay on the guest's phone (now); `sent` shows once the Google Sheet adapter sends them.
+- `repliesUrl`: the address of the replies web app, ending in `/exec` (see "Turn on replies"). `''` keeps replies on the guest's phone.
+- `text.thanks`: the thank-you lines after a send. `kept` shows while replies stay on the guest's phone; `sent` once the sheet has saved the reply; `updated` when a guest sends again and their earlier reply is replaced.
 
 Keep the quotes and the commas at line ends.
 
 One more place: the cover in `index.html` carries the name, date, venue, address and the parents' names as plain text, for a phone whose browser never runs the script. When you change those in `content.js`, change them there too. `npm test` fails if the two differ.
 
-GitHub runs `npm test` on every push and pull request. A red cross after editing `content.js` usually means the cover's fallback text in `index.html` needs the same edit.
+GitHub runs `npm test` on every pull request and every push to `main`. A red cross after editing `content.js` usually means the cover's fallback text in `index.html` needs the same edit.
 
 A guest's own link is the page address plus `?to=` and their name, for example `…/first-birthday-invite/?to=Батаа`. The cover then reads "Хүндэт Батаа танд урилга ирлээ". Without it, the cover reads "Танд урилга ирлээ".
 
@@ -53,13 +54,71 @@ Then open <http://localhost:8000/>. Use your browser's phone view to see it at p
 npm test
 ```
 
-Runs the `node --test` tests in `test/` for the logic in `logic.js`: the month calendar, the written-out date, the countdown, the calendar file, the guest name from the link, the form input limits, the reply prompt, the "not sent yet" line and the thank-you choice. `test/fallback.test.js` checks that the cover text in `index.html` matches `content.js`. There are no dependencies to install.
+Runs the `node --test` tests in `test/*.test.js`. There are no dependencies to install.
+
+- `logic.test.js`: the logic in `logic.js`: the month calendar, the written-out date, the countdown, the calendar file, the guest name from the link, the form input limits, the reply prompt, the "not sent yet" line and the thank-you choice.
+- `fallback.test.js`: the cover text in `index.html` matches `content.js`. `content.test.js`: `repliesUrl` is empty or a web app address, and every thank-you line is there.
+- `contract.test.js`: the reply contract. `replies.contract.json` holds sample replies (valid ones, each kind of invalid one, a formula-looking name, an oversized body, the same reply id twice) with the outcome both sides must give. The page's checks (`validateRsvp` in `logic.js`) and the script's (`apps-script/Code.gs`) both run against it.
+- `apps-script.test.js`: the web app's `doPost` with the sheet, the lock and the answers stubbed: the header row, the cap, a busy lock, an error, no `doGet`.
+- `storage.test.js`: `storage.js` over real HTTP against a local stand-in for the web app (`test/support/stand-in.js`, which runs the real `Code.gs`): saved, sent again, refused, slower than the time limit, the redirect, a cut connection, an HTML page instead of the answer.
+
+To try the page against the stand-in by hand, run `node test/support/stand-in.js 46710` and put `http://127.0.0.1:46710/exec` in `repliesUrl` for the try only (`npm test` refuses any address that is not a web app address, so it cannot be committed by mistake).
 
 ## Still needed
 
 - Photos: the cover, the wide photo and one per month. Until they are in `photos/`, the dashed placeholder boxes show.
 - Confirmation of the programme: the evening times in `content.js` are a draft.
-- The storage adapter that saves RSVPs to the Google Sheet.
+- Turning on replies: the owner's steps in "Turn on replies" below.
+
+## Turn on replies
+
+Replies go to a Google Sheet in your own Google account, through a small Apps Script web app that you deploy once. It takes about ten minutes. Until you do it, the page works and keeps each reply on the guest's phone, and says so.
+
+1. Open <https://sheets.new> while signed in to your Google account. Name the sheet, for example "Сортани 1 нас: хариу".
+2. In the sheet, open **Extensions → Apps Script**.
+3. Delete what is in the editor, paste the whole of [`apps-script/Code.gs`](apps-script/Code.gs), and click **Save** (the disk icon).
+4. Click **Deploy → New deployment**. Next to "Select type", click the gear and choose **Web app**.
+5. Set **Execute as: Me** and **Who has access: Anyone**. It must be "Anyone", not "Anyone with Google account": guests are not signed in.
+6. Click **Deploy**. Google asks you to authorize access: choose your account. It then warns "Google hasn't verified this app"; that is your own script, so click **Advanced → Go to … (unsafe)** and **Allow**. It asks only for this spreadsheet.
+7. Copy the **Web app URL**. It looks like `https://script.google.com/macros/s/AKfycb…/exec` and must end in `/exec`.
+8. Put it in `content.js`, between the quotes of `repliesUrl: ''`, and commit. Or send it to the coordinator to put in.
+
+### Test it
+
+1. Open the invitation, fill in the reply form with a test name such as `=1+1 test`, and send it. The page should say "Баярлалаа! Таныг хүлээж байна." and the "not sent yet" line should be gone.
+2. In the sheet, a tab "Replies" appears with a header row and your reply. The name must read `=1+1 test` as plain text, not `2`.
+3. Change the answer on the same phone and send again. The page says "Баярлалаа! Хариуг тань шинэчиллээ…", and the same row changes; no new row.
+4. Delete the test row (right-click the row number → Delete row) before sending the link to guests.
+
+If the page says "Илгээж чадсангүй…" and no row appears, check step 5, and that the address in `content.js` ends in `/exec`. If the row does appear but the page still says "Илгээж чадсангүй…", the browser could not read the script's answer: replies are being saved, but guests are told to try again (each retry replaces their own row). Tell the coordinator which phone and browser.
+
+### Change the script later
+
+Paste the new code, save, then **Deploy → Manage deployments**, click the pencil on your deployment, set **Version: New version**, and **Deploy**. The address stays the same, so `content.js` needs no change. (A "New deployment" would make a new address.)
+
+### The sheet's columns
+
+| Column | What it is |
+|---|---|
+| Хүлээн авсан (УБ цаг) | When the reply arrived, Ulaanbaatar time. A changed answer shows the time of the change. |
+| Хариуны дугаар | The reply id: one per phone (per browser), so the guest's next answer replaces this row. |
+| Нэр | The name the guest typed. |
+| Хариу | "Ирнэ" (coming) or "Ирж чадахгүй" (cannot come). |
+| Том хүн | Adults, 0 to 20. 0 when not coming. |
+| Хүүхэд | Children, 0 to 20. 0 when not coming. |
+
+You can sort, colour or add columns to the right; keep the first two columns as they are, because the script finds a guest's row by the reply id in column B. Two guests who reply from the same phone share one row, the later answer replacing the earlier one.
+
+### What anyone with the address can and cannot do
+
+The address is in `content.js`, and the repository and the page are public, so anyone can find it. With it, a person can:
+
+- add a reply row, which the script checks exactly as the page does, or replace a row whose reply id they know (the id is never shown on the page or in any answer);
+- add rows only up to 300 in all; after that the script answers "full" to new ids (a guest can still change their answer). Bodies over 4 KB, a filled hidden field and anything that is not a reply are refused.
+
+They cannot read the sheet or any reply: the script has no `doGet`, and its only answers are `{"ok":true}` (with `"updated"`) or `{"ok":false,"reason":"…"}`. The sheet itself stays private to your account. Text from guests is written as plain text, so a name such as `=IMPORTDATA(…)` is never run as a formula.
+
+If rows from strangers ever show up, delete them, and in Apps Script deploy a new deployment (a new address) and put the new address in `content.js`; the old address then stops writing once you archive the old deployment in **Manage deployments**.
 
 ## Sections
 
