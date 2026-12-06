@@ -89,11 +89,13 @@ function placeReply_(ids, id, maxRows) {
 
 // ---------- checks, the same as the page's validateRsvp ----------
 
-// Soft hyphen, bidi marks, overrides and isolates, the Mongolian vowel
-// separator, zero-width space, word joiner, BOM and tag characters can flip
-// or hide text. The zero-width joiners stay, for emoji. Written as escapes,
-// the same list as logic.js.
-var INVISIBLE_RE = /[\u00AD\u061C\u180E\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF\u{E0000}-\u{E007F}]/gu;
+// Soft hyphen, bidi marks, overrides and isolates, zero-width space, word
+// joiner, BOM and tag characters can flip or hide text, and none of them is
+// part of a name in Mongolian, Cyrillic or Latin script. The zero-width
+// joiners stay, for emoji, and so does the Mongolian vowel separator
+// (U+180E), for names in traditional script. Written as escapes, the same
+// list as logic.js.
+var INVISIBLE_RE = /[\u00AD\u061C\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF\u{E0000}-\u{E007F}]/gu;
 
 function cleanText_(value, max) {
   var s = String(value === null || value === undefined ? '' : value).normalize('NFC').replace(INVISIBLE_RE, '');
