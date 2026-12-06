@@ -219,3 +219,62 @@ test('fill puts values into {placeholders} and leaves unknown ones visible', () 
   assert.equal(fill('{date}-нээс өмнө', { date: '3-р сарын 1' }), '3-р сарын 1-нээс өмнө');
   assert.equal(fill('{other}', {}), '{other}');
 });
+
+import { startMs as startMsOf } from '../logic.js';
+
+test('a start written with another offset is shown, counted and filed as the same Ulaanbaatar time', () => {
+  const tokyo = '2027-03-13T13:00:00+09:00'; // the same instant as 12:00 in Ulaanbaatar
+  const utc = '2027-03-13T04:00:00Z';
+  for (const iso of [tokyo, utc]) {
+    assert.equal(writtenDate(iso), '2027 оны 3-р сарын 13 · Бямба · 12:00');
+    assert.deepEqual(countdown(iso, startMs), { state: 'started' });
+    assert.deepEqual(countdown(iso, startMs - 1000), { state: 'before', days: 0, hours: 0, minutes: 0, seconds: 1 });
+    const lines = unfold(icsText({ ...EVENT, start: iso })).split('\r\n');
+    assert.ok(lines.includes('DTSTART;TZID=Asia/Ulaanbaatar:20270313T120000'), iso);
+    assert.ok(lines.includes('DTEND;TZID=Asia/Ulaanbaatar:20270313T140000'), iso);
+  }
+});
+
+test('the calendar day follows Ulaanbaatar time when the start is written in UTC', () => {
+  assert.equal(monthGrid('2027-03-12T16:30:00Z').day, 13); // 00:30 on the 13th in Ulaanbaatar
+});
+
+test('a start without an offset is refused, because its instant would depend on the guest', () => {
+  assert.throws(() => startMsOf('2027-03-13T12:00:00'));
+  assert.throws(() => writtenDate('2027-03-13T12:00:00'));
+});
+
+test('month grid for a month that starts on Sunday has no empty cell before the 1st (August 2027)', () => {
+  const g = monthGrid('2027-08-01T12:00:00+08:00');
+  assert.deepEqual(g.weeks, [
+    [1, 2, 3, 4, 5, 6, 7],
+    [8, 9, 10, 11, 12, 13, 14],
+    [15, 16, 17, 18, 19, 20, 21],
+    [22, 23, 24, 25, 26, 27, 28],
+    [29, 30, 31, null, null, null, null],
+  ]);
+});
+
+test('month grid for December runs to the 31st and stays in its year (December 2026)', () => {
+  const g = monthGrid('2026-12-31T23:30:00+08:00');
+  assert.equal(g.year, 2026);
+  assert.equal(g.month, 12);
+  assert.equal(g.day, 31);
+  assert.deepEqual(g.weeks[0], [null, null, 1, 2, 3, 4, 5]);
+  assert.deepEqual(g.weeks.at(-1), [27, 28, 29, 30, 31, null, null]);
+});
+
+test('month grid for a 28-day February that starts on Sunday is exactly four full weeks (February 2026)', () => {
+  const g = monthGrid('2026-02-14T12:00:00+08:00');
+  assert.equal(g.weeks.length, 4);
+  assert.deepEqual(g.weeks[0], [1, 2, 3, 4, 5, 6, 7]);
+  assert.deepEqual(g.weeks[3], [22, 23, 24, 25, 26, 27, 28]);
+});
+
+test('countdown one millisecond before the start still counts down', () => {
+  assert.deepEqual(countdown(START, startMs - 1), { state: 'before', days: 0, hours: 0, minutes: 0, seconds: 0 });
+});
+
+test('countdown one millisecond before the end is still the started state', () => {
+  assert.deepEqual(countdown(START, startMs + 2 * 3600 * 1000 - 1), { state: 'started' });
+});
