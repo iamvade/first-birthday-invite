@@ -334,6 +334,7 @@ import { thanksText, telHref } from '../logic.js';
 const THANKS = {
   kept: { coming: 'kept yes', notComing: 'kept no' },
   sent: { coming: 'sent yes', notComing: 'sent no' },
+  updated: { coming: 'updated yes', notComing: 'updated no' },
 };
 
 test('while replies are not sent, the thank-you says the reply is only kept on this phone', () => {
@@ -344,6 +345,15 @@ test('while replies are not sent, the thank-you says the reply is only kept on t
 test('once replies are sent, the warm thank-you lines show', () => {
   assert.equal(thanksText(THANKS, { sent: true, kind: 'coming' }), 'sent yes');
   assert.equal(thanksText(THANKS, { sent: true, kind: 'notComing' }), 'sent no');
+});
+
+test('a guest whose sent reply replaced an earlier one is told it was updated', () => {
+  assert.equal(thanksText(THANKS, { sent: true, updated: true, kind: 'coming' }), 'updated yes');
+  assert.equal(thanksText(THANKS, { sent: true, updated: true, kind: 'notComing' }), 'updated no');
+});
+
+test('a reply kept in the browser never says sent or updated', () => {
+  assert.equal(thanksText(THANKS, { sent: false, updated: true, kind: 'coming' }), 'kept yes');
 });
 
 test('a phone number becomes a tel: link of its digits and a leading plus', () => {

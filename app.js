@@ -271,7 +271,7 @@ function reveal(el) {
 }
 
 // Disables the button while saving; keeps what was typed when saving fails.
-// Resolves true when saved, false when the save failed. The button is
+// Resolves with what save() resolved with, or null when the save failed. The button is
 // disabled, so it loses focus: focus moves to the status line instead, which
 // then holds the thank-you or the error. After a save the button stays off,
 // so the same reply is not sent twice; after a failed save it is back on.
@@ -281,23 +281,23 @@ async function submitWith(button, status, save) {
   status.classList.remove('bad');
   status.textContent = T.sending;
   if (hadFocus) reveal(status);
-  let saved = false;
+  let result = null;
   try {
-    await save();
-    saved = true;
+    result = (await save()) ?? {};
     status.textContent = '';
   } catch {
     status.classList.add('bad');
     status.textContent = T.sendFailed;
     reveal(status);
   }
-  button.disabled = saved;
-  return saved;
+  button.disabled = result !== null;
+  return result;
 }
 
-// Puts the thank-you in the status line and keeps focus there.
-function thank(status, kind) {
-  status.textContent = thanksText(T.thanks, { sent: storage.REPLIES_SENT, kind });
+// Puts the thank-you in the status line and keeps focus there. `updated`
+// comes from the sheet: this reply replaced the guest's earlier one.
+function thank(status, kind, updated) {
+  status.textContent = thanksText(T.thanks, { sent: storage.REPLIES_SENT, updated, kind });
   reveal(status);
 }
 
@@ -369,10 +369,10 @@ function renderRsvp() {
     const status = $('rsvp-status');
     saving = true;
     changedWhileSaving = false;
-    const saved = await submitWith(send, status, () => storage.saveRsvp(check.value));
+    const saved = await submitWith(send, status, () => storage.saveRsvp(check.value, { trap: els.trap.value }));
     saving = false;
     if (!saved) return;
-    thank(status, check.value.coming ? 'coming' : 'notComing');
+    thank(status, check.value.coming ? 'coming' : 'notComing', saved.updated === true);
     sent = !changedWhileSaving;
     send.disabled = sent;
   });

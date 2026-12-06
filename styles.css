@@ -219,6 +219,7 @@ button, input, textarea { font: inherit; color: inherit; }
 
 /* ---------- forms ---------- */
 .form { display: grid; gap: 12px; }
+.trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .notice { font-size: 15px; color: var(--ink); background: var(--soft); border-radius: 12px; padding: 10px 12px; }
 .field { display: grid; gap: 6px; }
 .field label, .row label { font-weight: 700; }
