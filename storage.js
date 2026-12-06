@@ -3,6 +3,9 @@
 // The page talks to this module only through:
 //   saveRsvp(rsvp, { trap })  → Promise that resolves with the saved reply
 //                               ({ …, updated }) and rejects on any failure
+//   lastReply()               → the last reply kept in this browser,
+//                               { status: 'sent' | 'unsent' | 'kept', value },
+//                               or null; a return visit fills the form from it
 //   REPLIES_SENT              → true when replies go to the family's sheet;
 //                               false while they stay on the guest's device,
 //                               and the page then shows the "not sent yet" line
@@ -11,6 +14,8 @@
 // web app (apps-script/Code.gs). It resolves only when the script answered
 // {"ok":true}; a refusal, a time-out, a network failure or an answer that
 // cannot be read all reject, so a reply is never called sent on a guess.
+// A rejection carries one fixed reason code (REASONS below, or 'network',
+// 'timeout', 'unreadable', 'refused'); the page picks its line from it.
 // With no address, the reply is kept in this browser only.
 
 import content from './content.js';
@@ -23,7 +28,13 @@ export const TIME_LIMIT_MS = 25000;
 
 const RSVP_KEY = 'invite.rsvp';
 const ID_KEY = 'invite.replyId';
+const NAME_KEY = 'invite.replyName';
 const ID_RE = /^[0-9a-f]{32}$/;
+
+// The script's refusal reasons, passed on to the page as they are. Any
+// other answer, or a reason not in this list, becomes 'refused': nothing
+// the answer says is ever shown to the guest.
+const REASONS = ['too_big', 'bad_json', 'trap', 'bad_id', 'invalid', 'full', 'busy', 'error'];
 
 function failure(reason) {
   return Object.assign(new Error(`reply not saved: ${reason}`), { reason });
@@ -36,36 +47,76 @@ function newId() {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-// One reply id per browser, kept, so a guest who changes their answer
-// replaces their row. When storage is blocked, one id for this visit.
+// One reply id per guest, kept in the browser with the name it was sent
+// under, so a guest who changes their answer replaces their own row. When
+// the next send carries another name (another person on the same phone),
+// it gets a new id and a row of its own instead of overwriting the first.
+// The same name with other capitals or spaces is the same guest. When
+// storage is blocked, the id and name live for this visit only.
+const fold = (name) => String(name ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+
 function idKeeper(store) {
   let id = null;
-  return () => {
-    if (id) return id;
-    try {
-      const kept = store?.getItem(ID_KEY);
-      if (kept && ID_RE.test(kept)) return (id = kept);
-    } catch {
-      // Blocked storage: fall through to a fresh id for this visit.
+  let name = null;
+  try {
+    const kept = store?.getItem(ID_KEY);
+    if (kept && ID_RE.test(kept)) {
+      id = kept;
+      name = store?.getItem(NAME_KEY) ?? null;
     }
-    id = newId();
-    try { store?.setItem(ID_KEY, id); } catch { /* kept for this visit only */ }
+  } catch {
+    // Blocked storage: a fresh id for this visit.
+  }
+  return (sendName) => {
+    if (!id || (name !== null && fold(name) !== fold(sendName))) id = newId();
+    name = sendName;
+    try {
+      store?.setItem(ID_KEY, id);
+      store?.setItem(NAME_KEY, name);
+    } catch { /* kept for this visit only */ }
     return id;
   };
+}
+
+// The last reply, kept so a return visit can show it. status is 'sent' once
+// the sheet answered ok for it, 'unsent' while it has not, and 'kept' when
+// replies stay in this browser (no address).
+function keep(store, value, status) {
+  try {
+    store?.setItem(RSVP_KEY, JSON.stringify({ status, value, savedAt: new Date().toISOString() }));
+  } catch {
+    // Private mode or blocked storage: nothing to keep.
+  }
+}
+
+function readKept(store) {
+  let rec;
+  try {
+    rec = JSON.parse(store?.getItem(RSVP_KEY) ?? 'null');
+  } catch {
+    return null;
+  }
+  if (!rec || typeof rec !== 'object') return null;
+  // A record from before statuses were kept is the reply itself.
+  const raw = rec.value && typeof rec.value === 'object' ? rec.value : rec;
+  const r = validateRsvp(raw);
+  if (!r.ok) return null;
+  const status = ['sent', 'kept'].includes(rec.status) ? rec.status : 'unsent';
+  return { status, value: r.value };
 }
 
 // Posts one reply. The body is a plain string, so the browser sends it as
 // text/plain: a simple request with no preflight, which Apps Script cannot
 // answer. No cookies go with it. Apps Script answers with a redirect to a
 // one-time address that holds the script's JSON; fetch follows it.
-async function post(url, body, timeoutMs) {
+async function post(fetchFn, url, body, timeoutMs) {
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), timeoutMs);
   try {
     let res;
     let text;
     try {
-      res = await fetch(url, {
+      res = await fetchFn(url, {
         method: 'POST',
         body: JSON.stringify(body),
         redirect: 'follow',
@@ -80,7 +131,7 @@ async function post(url, body, timeoutMs) {
     let answer = null;
     try { answer = JSON.parse(text); } catch { /* not the script's answer */ }
     if (!res.ok || !answer || typeof answer !== 'object') throw failure('unreadable');
-    if (answer.ok !== true) throw failure(typeof answer.reason === 'string' ? answer.reason : 'refused');
+    if (answer.ok !== true) throw failure(REASONS.includes(answer.reason) ? answer.reason : 'refused');
     return { updated: answer.updated === true };
   } finally {
     clearTimeout(timer);
@@ -88,29 +139,27 @@ async function post(url, body, timeoutMs) {
 }
 
 // The two adapters behind one face. `store` is localStorage or a stand-in.
-export function makeReplies({ url, store, timeoutMs = TIME_LIMIT_MS }) {
+export function makeReplies({ url, store, timeoutMs = TIME_LIMIT_MS, fetch: fetchFn = (...a) => globalThis.fetch(...a) }) {
   const address = String(url ?? '').trim();
   const replyId = idKeeper(store);
 
   async function saveRsvp(rsvp, { trap = '' } = {}) {
     const r = validateRsvp(rsvp);
     if (!r.ok) throw Object.assign(failure('invalid'), { errors: r.errors });
-    if (!address) {
-      try {
-        store?.setItem(RSVP_KEY, JSON.stringify({ ...r.value, savedAt: new Date().toISOString() }));
-      } catch {
-        // Private mode or blocked storage: nothing to keep; this adapter
-        // never reaches the family either way, and the page says so.
-      }
-      return { ...r.value, updated: false };
-    }
     const v = r.value;
-    const body = { id: replyId(), coming: v.coming ? 'yes' : 'no', adults: v.adults, children: v.children, name: v.name, trap: String(trap ?? '') };
-    const { updated } = await post(address, body, timeoutMs);
+    if (!address) {
+      // This adapter never reaches the family, and the page says so.
+      keep(store, v, 'kept');
+      return { ...v, updated: false };
+    }
+    const body = { id: replyId(v.name), coming: v.coming ? 'yes' : 'no', adults: v.adults, children: v.children, name: v.name, trap: String(trap ?? '') };
+    keep(store, v, 'unsent');
+    const { updated } = await post(fetchFn, address, body, timeoutMs);
+    keep(store, v, 'sent');
     return { ...v, updated };
   }
 
-  return { sent: address !== '', saveRsvp };
+  return { sent: address !== '', saveRsvp, lastReply: () => readKept(store) };
 }
 
 function browserStore() {
@@ -125,3 +174,4 @@ const replies = makeReplies({ url: content.repliesUrl, store: browserStore() });
 
 export const REPLIES_SENT = replies.sent;
 export const saveRsvp = replies.saveRsvp;
+export const lastReply = replies.lastReply;
