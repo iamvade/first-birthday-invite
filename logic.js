@@ -2,19 +2,39 @@
 // everything here takes its inputs as arguments so it runs the same
 // in the browser and under `node --test`.
 
-const ISO_RE = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2}))?)?/;
+const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const DATETIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/;
+// Ulaanbaatar is UTC+8 all year (no summer time since 2017).
+const UB_OFFSET_MS = 8 * 3600e3;
 
-// Reads the wall-clock fields written in the ISO value itself (Ulaanbaatar
-// time in content.js), never the guest's own timezone.
+// The absolute instant of a date and time. The value must carry its own
+// offset (+08:00 in content.js), so every guest's clock agrees on it.
+export function startMs(iso) {
+  const s = String(iso);
+  const ms = DATETIME_RE.test(s) ? Date.parse(s) : NaN;
+  if (Number.isNaN(ms)) throw new Error(`Not an ISO date and time with an offset: ${iso}`);
+  return ms;
+}
+
+// The one place a date value is read. A date and time gives its wall-clock
+// fields in Ulaanbaatar time, whatever offset it was written with and
+// whatever the guest's own timezone; a date alone ('2027-03-01') gives that
+// calendar day.
 export function parseLocal(iso) {
-  const m = ISO_RE.exec(String(iso));
-  if (!m) throw new Error(`Not an ISO date: ${iso}`);
+  const date = DATE_RE.exec(String(iso));
+  if (date) {
+    const [year, month, day] = date.slice(1).map(Number);
+    const d = new Date(Date.UTC(year, month - 1, day));
+    if (d.getUTCMonth() !== month - 1 || d.getUTCDate() !== day) throw new Error(`Not a calendar date: ${iso}`);
+    return { year, month, day, hour: 0, minute: 0 };
+  }
+  const ub = new Date(startMs(iso) + UB_OFFSET_MS);
   return {
-    year: Number(m[1]),
-    month: Number(m[2]),
-    day: Number(m[3]),
-    hour: Number(m[4] ?? 0),
-    minute: Number(m[5] ?? 0),
+    year: ub.getUTCFullYear(),
+    month: ub.getUTCMonth() + 1,
+    day: ub.getUTCDate(),
+    hour: ub.getUTCHours(),
+    minute: ub.getUTCMinutes(),
   };
 }
 
@@ -69,13 +89,6 @@ export function monthTitle(iso) {
 
 // The party length, used for the "ended" state and the calendar file.
 export const DURATION_HOURS = 2;
-
-// Absolute start time in milliseconds; the ISO value carries its own offset.
-export function startMs(iso) {
-  const ms = Date.parse(iso);
-  if (Number.isNaN(ms)) throw new Error(`Not an ISO date with offset: ${iso}`);
-  return ms;
-}
 
 // { state: 'before', days, hours, minutes, seconds } until the start,
 // then { state: 'started' } for the party, then { state: 'ended' }.
