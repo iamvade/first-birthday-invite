@@ -170,7 +170,7 @@ export default {
     // Shown on the reply form while replies are kept only on the guest's phone.
     // {contactName} and {contactPhone} come from `contact` above; with no
     // phone set, notSentYetNoPhone shows instead.
-    notSentYetNoPhone: 'Анхаар: хариу одоохондоо зөвхөн энэ утсанд хадгалагдана, бидэнд очихгүй. Бидэнд шууд хэлээрэй.',
+    notSentYetNoPhone: 'Анхаар: хариу одоохондоо зөвхөн энэ утсанд хадгалагдана, бидэнд очихгүй. Бидэнд шууд хэлнэ үү.',
     notSentYet: 'Анхаар: хариу одоохондоо зөвхөн энэ утсанд хадгалагдана, бидэнд очихгүй. Бидэнд мэдэгдэхийн тулд {contactPhone} дугаарт залгана уу ({contactName}).',
     // The line under the reply form; the number after it is a call link.
     // The name stands on its own, so the line reads right for any name.
@@ -182,7 +182,7 @@ export default {
     // The sheet refused the reply, and sending again will not help (sheet full, for example).
     sendRefused: 'Хариуг тань хүлээн авч чадсангүй. Бидэнд шууд хэлнэ үү.',
     // The guest changed the form after sending: the change is not sent yet.
-    changedNotSent: 'Өөрчлөлтөө илгээнэ үү.',
+    changedNotSent: 'Өөрчлөлт хараахан илгээгдээгүй байна. Доорх товчийг дарж илгээнэ үү.',
     // In place of changedNotSent when the name typed is not the one sent
     // last from this phone: sending makes a new reply, not a change.
     otherName: 'Өөр нэрээр илгээвэл шинэ хариу болно.',
@@ -191,7 +191,7 @@ export default {
     // answer never came, so the sheet may or may not have it; returnNotSent:
     // kept before the sheet was turned on, so it was never sent;
     // returnKept: replies stay on the guest's phone (no repliesUrl).
-    returnSent: 'Таны хариу хадгалагдсан байна. Өөрчлөх бол доорх хэсгийг засаад дахин илгээнэ үү.',
+    returnSent: 'Таны хариу бидэнд ирсэн байна. Өөрчлөх бол доорх хэсгийг засаад дахин илгээнэ үү.',
     returnUnsent: 'Таны хариу бидэнд хүрсэн эсэх баттай биш байна. Доорх товчийг дарж дахин илгээнэ үү.',
     returnNotSent: 'Таны хариу бидэнд хараахан илгээгдээгүй байна. Доорх товчийг дарж илгээнэ үү.',
     returnKept: 'Таны хариу энэ утсанд хадгалагдсан байна, бидэнд одоохондоо илгээгдээгүй. Өөрчлөх бол доорх хэсгийг засаад дахин илгээнэ үү.',

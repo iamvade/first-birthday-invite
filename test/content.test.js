@@ -27,3 +27,10 @@ test('the refusal line never asks to try again, and no fixed line carries a phon
   assert.ok(!/дахин/i.test(content.text.sendRefused), 'a refusal fails again on every try');
   for (const key of ['sendFailed', 'sendRefused', 'notSentYetNoPhone']) assert.ok(!/\d{4}/.test(content.text[key]), key);
 });
+
+test('the lines that send the guest to the family all ask in one register: "хэлнэ үү"', () => {
+  for (const key of ['sendFailed', 'sendRefused', 'notSentYetNoPhone']) {
+    assert.match(content.text[key], /хэлнэ үү\.$/, key);
+    assert.ok(!/хэлээрэй/.test(content.text[key]), key);
+  }
+});

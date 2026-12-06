@@ -25,3 +25,7 @@ test('the hidden field robots fill in is inert, so no person or screen reader re
 test('the page names its own small icon, so the browser does not ask for /favicon.ico', () => {
   assert.match(html, /<link rel="icon" href="data:image\/svg\+xml,/);
 });
+
+test('the send button names the status line, so a keyboard or screen reader user hears why it is off', () => {
+  assert.match(html, /<button type="submit" class="btn" id="rsvp-send" aria-describedby="rsvp-status">/);
+});
