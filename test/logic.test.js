@@ -361,3 +361,30 @@ test('guest name and wishes drop bidi and zero-width controls but keep emoji joi
 test('fill ignores names that only exist on every object', () => {
   assert.equal(fill('{constructor} {toString} {name}', { name: 'Н' }), '{constructor} {toString} Н');
 });
+
+import { thanksText, telHref } from '../logic.js';
+
+const THANKS = {
+  kept: { wish: 'kept wish', coming: 'kept yes', notComing: 'kept no' },
+  sent: { wish: 'sent wish', coming: 'sent yes', notComing: 'sent no' },
+};
+
+test('while replies are not sent, the thank-you says the reply is only kept on this phone', () => {
+  assert.equal(thanksText(THANKS, { sent: false, kind: 'wish' }), 'kept wish');
+  assert.equal(thanksText(THANKS, { sent: false, kind: 'coming' }), 'kept yes');
+  assert.equal(thanksText(THANKS, { sent: false, kind: 'notComing' }), 'kept no');
+});
+
+test('once replies are sent, the warm thank-you lines show', () => {
+  assert.equal(thanksText(THANKS, { sent: true, kind: 'wish' }), 'sent wish');
+  assert.equal(thanksText(THANKS, { sent: true, kind: 'coming' }), 'sent yes');
+  assert.equal(thanksText(THANKS, { sent: true, kind: 'notComing' }), 'sent no');
+});
+
+test('a phone number becomes a tel: link of its digits and a leading plus', () => {
+  assert.equal(telHref('+976 0000-0000'), 'tel:+97600000000');
+  assert.equal(telHref('(0000) 00 00'), 'tel:00000000');
+  assert.equal(telHref('javascript:alert(1)'), null, 'too few digits to be a number');
+  assert.equal(telHref('нэг'), null);
+  assert.equal(telHref(null), null);
+});

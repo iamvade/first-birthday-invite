@@ -295,3 +295,18 @@ export function wishKey(wish) {
 export function fill(template, values) {
   return String(template ?? '').replace(/\{(\w+)\}/g, (m, key) => (Object.prototype.hasOwnProperty.call(values, key) ? String(values[key]) : m));
 }
+
+// The thank-you line after a send. `thanks` has two sets in content.js:
+// `kept` while replies stay on the guest's phone, `sent` once they reach the
+// family. kind: 'wish', 'coming' or 'notComing'.
+export function thanksText(thanks, { sent, kind }) {
+  return (sent ? thanks.sent : thanks.kept)[kind];
+}
+
+// "+976 0000-0000" → "tel:+97600000000"; null when it is not a phone number.
+export function telHref(phone) {
+  const s = String(phone ?? '').trim();
+  const digits = s.replace(/\D/g, '');
+  if (digits.length < 4) return null;
+  return `tel:${s.startsWith('+') ? '+' : ''}${digits}`;
+}
