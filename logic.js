@@ -1,0 +1,257 @@
+// Pure logic for the invitation page. No DOM, no clock, no storage:
+// everything here takes its inputs as arguments so it runs the same
+// in the browser and under `node --test`.
+
+const ISO_RE = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2}))?)?/;
+
+// Reads the wall-clock fields written in the ISO value itself (Ulaanbaatar
+// time in content.js), never the guest's own timezone.
+export function parseLocal(iso) {
+  const m = ISO_RE.exec(String(iso));
+  if (!m) throw new Error(`Not an ISO date: ${iso}`);
+  return {
+    year: Number(m[1]),
+    month: Number(m[2]),
+    day: Number(m[3]),
+    hour: Number(m[4] ?? 0),
+    minute: Number(m[5] ?? 0),
+  };
+}
+
+// 0 = Sunday … 6 = Saturday, for a calendar date (timezone free).
+function weekday(year, month, day) {
+  return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+}
+
+function daysInMonth(year, month) {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+// Weeks of the event's month, Sunday first; empty cells are null.
+export function monthGrid(iso) {
+  const { year, month, day } = parseLocal(iso);
+  const cells = Array(weekday(year, month, 1)).fill(null);
+  for (let d = 1; d <= daysInMonth(year, month); d++) cells.push(d);
+  while (cells.length % 7) cells.push(null);
+  const weeks = [];
+  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+  return { year, month, day, weeks };
+}
+
+export const WEEKDAYS = ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба'];
+export const WEEKDAYS_SHORT = ['НЯ', 'ДА', 'МЯ', 'ЛХ', 'ПҮ', 'БА', 'БЯ'];
+
+const pad2 = (n) => String(n).padStart(2, '0');
+
+// "3-р сарын 13": month and day in words, no year.
+export function monthDay(iso) {
+  const { month, day } = parseLocal(iso);
+  return `${month}-р сарын ${day}`;
+}
+
+// "2027 оны 3-р сарын 13 · Бямба · 12:00"
+export function writtenDate(iso) {
+  const { year, month, day, hour, minute } = parseLocal(iso);
+  return `${year} оны ${monthDay(iso)} · ${WEEKDAYS[weekday(year, month, day)]} · ${pad2(hour)}:${pad2(minute)}`;
+}
+
+// "12:00"
+export function startTime(iso) {
+  const { hour, minute } = parseLocal(iso);
+  return `${pad2(hour)}:${pad2(minute)}`;
+}
+
+// "2027 оны 3-р сар", the calendar heading.
+export function monthTitle(iso) {
+  const { year, month } = parseLocal(iso);
+  return `${year} оны ${month}-р сар`;
+}
+
+// The party length, used for the "ended" state and the calendar file.
+export const DURATION_HOURS = 2;
+
+// Absolute start time in milliseconds; the ISO value carries its own offset.
+export function startMs(iso) {
+  const ms = Date.parse(iso);
+  if (Number.isNaN(ms)) throw new Error(`Not an ISO date with offset: ${iso}`);
+  return ms;
+}
+
+// { state: 'before', days, hours, minutes, seconds } until the start,
+// then { state: 'started' } for the party, then { state: 'ended' }.
+export function countdown(iso, nowMs) {
+  const start = startMs(iso);
+  if (nowMs >= start + DURATION_HOURS * 3600e3) return { state: 'ended' };
+  if (nowMs >= start) return { state: 'started' };
+  const s = Math.floor((start - nowMs) / 1000);
+  return {
+    state: 'before',
+    days: Math.floor(s / 86400),
+    hours: Math.floor((s % 86400) / 3600),
+    minutes: Math.floor((s % 3600) / 60),
+    seconds: s % 60,
+  };
+}
+
+// Wall-clock fields plus whole hours, as "YYYYMMDDTHHMMSS" (no zone).
+function icsLocal(iso, plusHours = 0) {
+  const { year, month, day, hour, minute } = parseLocal(iso);
+  const d = new Date(Date.UTC(year, month - 1, day, hour + plusHours, minute));
+  return `${d.getUTCFullYear()}${pad2(d.getUTCMonth() + 1)}${pad2(d.getUTCDate())}T${pad2(d.getUTCHours())}${pad2(d.getUTCMinutes())}00`;
+}
+
+function icsUtc(ms) {
+  return new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+}
+
+function icsEscape(value) {
+  return String(value ?? '')
+    .replace(/\\/g, '\\\\')
+    .replace(/;/g, '\;')
+    .replace(/,/g, '\\,')
+    .replace(/\r?\n/g, '\\n');
+}
+
+const utf8 = new TextEncoder();
+
+// RFC 5545 folding: at most 75 octets a line, continuation lines start with
+// a space, and a multi-byte letter is never split.
+function icsFold(line) {
+  const out = [];
+  let current = '';
+  let size = 0;
+  let limit = 75;
+  for (const ch of line) {
+    const n = utf8.encode(ch).length;
+    if (size + n > limit) {
+      out.push(current);
+      current = ' ';
+      size = 1;
+      limit = 75;
+    }
+    current += ch;
+    size += n;
+  }
+  out.push(current);
+  return out.join('\r\n');
+}
+
+// The .ics calendar file for the party: two hours, Ulaanbaatar time
+// (UTC+8 all year since 2017, so one STANDARD rule is enough).
+export function icsText({ start, title, location, description, now }) {
+  const stamp = icsLocal(start);
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//first-birthday-invite//MN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'BEGIN:VTIMEZONE',
+    'TZID:Asia/Ulaanbaatar',
+    'BEGIN:STANDARD',
+    'DTSTART:19700101T000000',
+    'TZOFFSETFROM:+0800',
+    'TZOFFSETTO:+0800',
+    'TZNAME:+08',
+    'END:STANDARD',
+    'END:VTIMEZONE',
+    'BEGIN:VEVENT',
+    `UID:${stamp}-first-birthday@invite`,
+    `DTSTAMP:${icsUtc(now)}`,
+    `DTSTART;TZID=Asia/Ulaanbaatar:${stamp}`,
+    `DTEND;TZID=Asia/Ulaanbaatar:${icsLocal(start, DURATION_HOURS)}`,
+    `SUMMARY:${icsEscape(title)}`,
+    `LOCATION:${icsEscape(location)}`,
+    `DESCRIPTION:${icsEscape(description)}`,
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ];
+  return lines.map(icsFold).join('\r\n') + '\r\n';
+}
+
+// Input limits, counted in letters (code points).
+export const LIMITS = {
+  guestName: 40,
+  name: 60,
+  wish: 500,
+  food: 200,
+  people: 20,
+};
+
+// Trim, collapse whitespace, drop control characters, cap by letters.
+export function cleanText(value, max, { multiline = false } = {}) {
+  let s = String(value ?? '').normalize('NFC');
+  if (multiline) {
+    s = s.replace(/\r\n?/g, '\n')
+      .replace(/[\u0000-\u0009\u000B-\u001F\u007F-\u009F]/g, '')
+      .replace(/[ \t ]+/g, ' ')
+      .replace(/ *\n */g, '\n')
+      .replace(/\n{3,}/g, '\n\n');
+  } else {
+    s = s.replace(/[\u0000-\u0008\u000E-\u001F\u007F-\u009F]/g, '').replace(/\s+/g, ' ');
+  }
+  s = s.trim();
+  return [...s].slice(0, max).join('').trim();
+}
+
+// The guest's name from the link's query string (`?to=<name>`), or null.
+// The result is plain text: the page must show it with textContent.
+export function guestName(search) {
+  let raw;
+  try {
+    raw = new URLSearchParams(search).get('to');
+  } catch {
+    return null;
+  }
+  const name = cleanText(raw, LIMITS.guestName);
+  return name || null;
+}
+
+function count(value) {
+  if (value === '' || value === null || value === undefined) return 0;
+  const n = typeof value === 'number' ? value : Number(String(value).trim());
+  return Number.isInteger(n) && n >= 0 && n <= LIMITS.people ? n : null;
+}
+
+function result(errors, value) {
+  return Object.keys(errors).length ? { ok: false, errors } : { ok: true, value };
+}
+
+// RSVP form → { ok, value } or { ok: false, errors: { field: code } }.
+// Codes: 'required', 'range' (not a whole number 0–20), 'none' (no one coming).
+export function validateRsvp(input = {}) {
+  const errors = {};
+  const name = cleanText(input.name, LIMITS.name);
+  const c = input.coming;
+  const coming = c === true || c === 'yes' ? true : c === false || c === 'no' ? false : null;
+  if (coming === null) errors.coming = 'required';
+
+  let adults = 0;
+  let children = 0;
+  let food = '';
+  if (coming) {
+    adults = count(input.adults);
+    children = count(input.children);
+    if (adults === null) errors.adults = 'range';
+    if (children === null) errors.children = 'range';
+    if (adults === 0 && children === 0) errors.adults = 'none';
+    food = cleanText(input.food, LIMITS.food, { multiline: true });
+  }
+  if (!name) errors.name = 'required';
+  return result(errors, { coming, adults, children, food, name });
+}
+
+// Wish form → { ok, value } or { ok: false, errors }.
+export function validateWish(input = {}) {
+  const errors = {};
+  const name = cleanText(input.name, LIMITS.name);
+  const text = cleanText(input.text, LIMITS.wish, { multiline: true });
+  if (!name) errors.name = 'required';
+  if (!text) errors.text = 'required';
+  return result(errors, { name, text });
+}
+
+// "Охин {name}" + { name: 'Номин' } → "Охин Номин". Plain text in, plain text out.
+export function fill(template, values) {
+  return String(template ?? '').replace(/\{(\w+)\}/g, (m, key) => (key in values ? String(values[key]) : m));
+}
