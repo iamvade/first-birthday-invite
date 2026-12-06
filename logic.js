@@ -289,3 +289,65 @@ export function noticeText(text, values) {
   const phone = String(values.contactPhone ?? '').trim();
   return fill(phone ? text.notSentYet : text.notSentYetNoPhone, values);
 }
+
+// ---------- the reply form ----------
+// Failures that sending again can cure: the connection, the time limit, an
+// answer the browser could not read, a busy sheet, an error in the script.
+// Every other reason (full, trap, bad_id, invalid, …) fails again however
+// often the guest presses send.
+export const RETRY_REASONS = ['network', 'timeout', 'unreadable', 'busy', 'error'];
+
+// The form's state, moved on by one event at a time:
+//   { type: 'load', stored, repliesSent }  the page opens; `stored` is the
+//                     last reply kept in this browser ({ status: 'sent' |
+//                     'kept' | 'unsent' }) or null
+//   { type: 'send' }  the guest pressed send and the form was valid
+//   { type: 'ok', kind, updated }  saved; kind 'coming' or 'notComing'
+//   { type: 'fail', reason }  not saved; reason is storage.js's fixed code
+//   { type: 'change' }  the guest changed anything in the form
+// Phases: idle, sending, sent, changed (after a send, not sent yet),
+// failed, back (a return visit with a reply kept in this browser).
+export function replyStep(state = { phase: 'idle' }, event = {}) {
+  switch (event.type) {
+    case 'load': {
+      const kept = event.stored;
+      if (!kept || typeof kept !== 'object') return { phase: 'idle' };
+      if (!event.repliesSent) return { phase: 'back', saved: 'kept' };
+      return { phase: 'back', saved: kept.status === 'sent' ? 'sent' : 'unsent' };
+    }
+    case 'send':
+      return { phase: 'sending', changedWhileSending: false };
+    case 'ok':
+      if (state.changedWhileSending) return { phase: 'changed' };
+      return { phase: 'sent', kind: event.kind, updated: event.updated === true };
+    case 'fail':
+      return { phase: 'failed', retry: RETRY_REASONS.includes(event.reason) };
+    case 'change':
+      if (state.phase === 'sending') return { ...state, changedWhileSending: true };
+      if (state.phase === 'sent' || state.phase === 'changed') return { phase: 'changed' };
+      if (state.phase === 'back' && state.saved !== 'unsent') return { phase: 'changed' };
+      return state;
+    default:
+      return state;
+  }
+}
+
+// What the status line says and whether the send button is on.
+// `T` is content.text; `sent` is true when replies go to the sheet.
+export function replyView(state, T, { sent }) {
+  switch (state.phase) {
+    case 'sending':
+      return { text: T.sending, bad: false, disabled: true };
+    case 'sent':
+      return { text: thanksText(T.thanks, { sent, updated: state.updated, kind: state.kind }), bad: false, disabled: true };
+    case 'changed':
+      return { text: T.changedNotSent, bad: false, disabled: false };
+    case 'back':
+      if (state.saved === 'unsent') return { text: T.returnUnsent, bad: false, disabled: false };
+      return { text: state.saved === 'sent' ? T.returnSent : T.returnKept, bad: false, disabled: true };
+    case 'failed':
+      return { text: state.retry ? T.sendFailed : T.sendRefused, bad: true, disabled: false };
+    default:
+      return { text: '', bad: false, disabled: false };
+  }
+}
