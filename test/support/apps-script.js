@@ -9,8 +9,9 @@ const CODE = readFileSync(new URL('../../apps-script/Code.gs', import.meta.url),
 
 // A sheet as Apps Script shows it: rows of cells, 1-based ranges.
 // A text cell written with a leading apostrophe reads back without it, as
-// in Sheets, and `written` keeps exactly what the script wrote.
-function fakeSheet(name) {
+// in Sheets (keepApostrophe: true reads it back as written, in case Sheets
+// ever does), and `written` keeps exactly what the script wrote.
+function fakeSheet(name, { keepApostrophe = false } = {}) {
   const rows = [];
   const written = [];
   let frozen = 0;
@@ -31,7 +32,7 @@ function fakeSheet(name) {
             const cells = [];
             for (let c = 0; c < numCols; c++) {
               const v = line[col - 1 + c];
-              cells.push(v === undefined ? '' : typeof v === 'string' ? v.replace(/^'/, '') : v);
+              cells.push(v === undefined ? '' : typeof v === 'string' && !keepApostrophe ? v.replace(/^'/, '') : v);
             }
             out.push(cells);
           }
@@ -51,11 +52,11 @@ function fakeSheet(name) {
   return sheet;
 }
 
-export function loadCodeGs({ now = () => Date.now() } = {}) {
+export function loadCodeGs({ now = () => Date.now(), keepApostrophe = false } = {}) {
   const sheets = new Map();
   const spreadsheet = {
     getSheetByName: (n) => sheets.get(n) ?? null,
-    insertSheet: (n) => { const s = fakeSheet(n); sheets.set(n, s); return s; },
+    insertSheet: (n) => { const s = fakeSheet(n, { keepApostrophe }); sheets.set(n, s); return s; },
   };
   const lock = { held: false, busy: false, waits: 0 };
   const LockService = {

@@ -12,6 +12,9 @@
  *
  * The checks below match the page's own (logic.js). test/contract.test.js
  * runs both against the same sample replies.
+ *
+ * @OnlyCurrentDoc  Google then asks for access to this spreadsheet only,
+ *                  not to all of the owner's spreadsheets.
  */
 
 var SHEET_NAME = 'Replies';
@@ -47,7 +50,9 @@ function receive_(raw) {
   try {
     var sheet = repliesSheet_();
     var last = sheet.getLastRow();
-    var ids = last > 1 ? sheet.getRange(2, 2, last - 1, 1).getValues().map(function (r) { return String(r[0]); }) : [];
+    // Ids are written with a leading apostrophe (asText_); Sheets reads it
+    // back without it, but strip one anyway so a match never depends on it.
+    var ids = last > 1 ? sheet.getRange(2, 2, last - 1, 1).getValues().map(function (r) { return String(r[0]).replace(/^'/, ''); }) : [];
     var place = placeReply_(ids, check.value.id, MAX_ROWS);
     if (place.action === 'full') return { ok: false, reason: 'full' };
     var row = rowFor_(check.value, Date.now());
