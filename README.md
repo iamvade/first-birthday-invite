@@ -10,7 +10,7 @@ The page has the real details; the photos are still to come (see "Still needed" 
 
 - Real page: built (Blush and gold, our own page), with the real details in `content.js`.
 - Still needed: see the list below.
-- Where replies are saved: built to go to a Google Sheet through a small Apps Script web app (`apps-script/Code.gs`). Until its address is in `content.js`, replies stay in the guest's own browser and the reply form says so. See "Turn on replies".
+- Where replies are saved: built to go to a Google Sheet through a small Apps Script web app (`apps-script/Code.gs`). Turned on: the owner's web app address is in `content.js`, and the formula test on the real sheet passed (every test name showed as typed). With `repliesUrl: ''` replies would stay in the guest's own browser and the reply form would say so. See "Turn on replies".
 - Hosting: GitHub Pages, as a project site. All paths are relative, and `.nojekyll` is at the root.
 
 ## Change the content
@@ -71,7 +71,6 @@ To try the page against the stand-in by hand, run `node test/support/stand-in.js
 
 - Photos, two: the cover portrait and one wide photo. Until they are in `photos/`, the dashed placeholder boxes show.
 - Confirmation of the programme: the evening times in `content.js` are a draft.
-- Turning on replies: the owner's steps in "Turn on replies" below.
 
 ## Turn on replies
 
