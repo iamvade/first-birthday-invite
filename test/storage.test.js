@@ -181,6 +181,26 @@ test('a second name from the same browser gets its own row, not "updated"', asyn
   assert.equal(rowsWith('Хоёр дахь').length, 1);
 });
 
+test('newGuest says whether a name would get a new id: only another name than the one sent last', async () => {
+  const store = memoryStore();
+  const replies = makeReplies({ url: standIn.url(), store });
+  assert.equal(replies.newGuest('Анхны'), false, 'nothing sent yet: the first id is no new reply');
+  await replies.saveRsvp({ ...coming, name: 'Анхны Зочин' });
+  assert.equal(replies.newGuest('  анхны   зочин '), false);
+  assert.equal(replies.newGuest(''), false, 'an empty field is no name yet');
+  assert.equal(replies.newGuest('Өөр Хүн'), true);
+  assert.equal(makeReplies({ url: standIn.url(), store }).newGuest('Өөр Хүн'), true, 'the name sent last is kept for the next visit');
+  const id = store.map.get('invite.replyId');
+  await replies.saveRsvp({ ...coming, name: 'Өөр Хүн' });
+  assert.notEqual(store.map.get('invite.replyId'), id, 'and the send does get a new id');
+});
+
+test('with no address there are no rows, so no name is a new reply', async () => {
+  const replies = makeReplies({ url: '', store: memoryStore() });
+  await replies.saveRsvp(coming);
+  assert.equal(replies.newGuest('Өөр Хүн'), false);
+});
+
 test('the same name with other capitals or spaces is the same guest', async () => {
   const store = memoryStore();
   await makeReplies({ url: standIn.url(), store }).saveRsvp({ ...coming, name: 'Том Үсэг' });
