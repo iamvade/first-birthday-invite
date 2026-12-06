@@ -121,9 +121,8 @@ Chosen: Blush and gold. On the real page the text colours are a little darker th
 - **Keep it to one or two hours, around her nap.** Babies get fussy in longer parties. Sources: [Pampers](https://www.pampers.com/en-us/toddler/parenting-life/article/your-babys-first-birthday), [Evite](https://www.evite.com/blog/inspiration-ideas/babys-1st-birthday-party-guide/).
 - **Send it about three weeks ahead; ask for replies 10 to 14 days before.** Source: [Evite](https://www.evite.com/blog/inspiration-ideas/babys-1st-birthday-party-guide/).
 - **Ask about food needs in the RSVP.** Not used: the owner left the food note off the form. Source: [Adobe Express](https://www.adobe.com/in/express/discover/messages/invitation/birthday/first).
-- **Put her photo on the invite and state the gift preference on it.** The photo is used; the page has no gift line. Sources: [Greetings Island](https://www.greetingsisland.com/blog?p=2522), [Shutterfly](https://www.shutterfly.com/ideas/?p=40366).
+- **Put her photo on the invite.** Her photo is on the cover. Sources: [Greetings Island](https://www.greetingsisland.com/blog?p=2522), [Shutterfly](https://www.shutterfly.com/ideas/?p=40366).
 - **A monthly photo timeline and first-year facts.** Sources: [Hallmark](https://ideas.hallmark.com/?p=291871), [Minted](https://www.minted.com/lp/first-birthday-party-ideas).
-- **Wishes as a time capsule, opened at 18.** Not used: the owner left wishes off the page. Sources: [Greenvelope](https://www.greenvelope.com/blog/?p=20538), [Cradlewise](https://cradlewise.com/en-CA/blog/10-creative-ways-to-document-baby-milestones).
 - **Themes popular for girls in 2026:** berry, "Onederful" pink with flowers, bunny, pastel fairytale. Sources: [The Bash](https://www.thebash.com/articles/1st-birthday-party-themes), [Minted](https://www.minted.com/lp/girl-first-birthday-party-ideas), [Paperless Post](https://www.paperlesspost.com/blog/first-birthday-party-themes-and-ideas/).
 - **Plan the food for the adults.** A one-year-old's guests are mostly grown-ups. Source: [Hallmark](https://ideas.hallmark.com/articles/birthday-ideas/1st-birthday-ideas/).
 

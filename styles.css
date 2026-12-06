@@ -217,7 +217,6 @@ button, input, textarea { font: inherit; color: inherit; }
 .closing .orn-big i { display: none; }
 .closing p { font-size: 19px; font-style: italic; }
 
-
 /* ---------- forms ---------- */
 .form { display: grid; gap: 12px; }
 .notice { font-size: 15px; color: var(--ink); background: var(--soft); border-radius: 12px; padding: 10px 12px; }
