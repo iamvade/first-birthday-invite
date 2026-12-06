@@ -18,12 +18,15 @@ export const REPLIES_SENT = false;
 const KEYS = { rsvp: 'invite.rsvp', wishes: 'invite.wishes' };
 const memory = new Map();
 
+// The in-memory copy is the newest: when setItem failed (private mode, a full
+// quota) localStorage still holds the older value, or nothing.
 function read(key, fallback) {
+  if (memory.has(key)) return memory.get(key);
   try {
     const raw = window.localStorage.getItem(key);
     return raw === null ? fallback : JSON.parse(raw);
   } catch {
-    return memory.has(key) ? memory.get(key) : fallback;
+    return fallback;
   }
 }
 
