@@ -2,7 +2,7 @@
 
 A phone-first invitation page for a one-year-old girl's birthday party, for family and friends.
 
-`index.html` is the mockup: seven screens of one scrolling invite, with three colour themes to compare. Open it in a browser. Everything in it is example content.
+`mockup/index.html` is the mockup: seven screens of one scrolling invite, with three colour themes to compare. Open it in a browser. Everything in it is example content.
 
 ## Status
 
