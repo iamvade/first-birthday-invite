@@ -29,7 +29,8 @@ export const TIME_LIMIT_MS = 25000;
 const RSVP_KEY = 'invite.rsvp';
 const ID_KEY = 'invite.replyId';
 const NAME_KEY = 'invite.replyName';
-const ID_RE = /^[0-9a-f]{32}$/;
+// The reply id: 32 random hex digits. apps-script/Code.gs accepts only this.
+export const ID_RE = /^[0-9a-f]{32}$/;
 
 // The script's refusal reasons, passed on to the page as they are. Any
 // other answer, or a reason not in this list, becomes 'refused': nothing

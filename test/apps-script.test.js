@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { loadCodeGs, post } from './support/apps-script.js';
 
 const plain = (v) => JSON.parse(JSON.stringify(v));
-const reply = (n, extra = {}) => ({ id: `guest-${String(n).padStart(12, '0')}`, coming: 'yes', adults: 1, children: 0, name: `Зочин ${n}`, trap: '', ...extra });
+const reply = (n, extra = {}) => ({ id: String(n).padStart(32, '0'), coming: 'yes', adults: 1, children: 0, name: `Зочин ${n}`, trap: '', ...extra });
 
 test('the first reply makes the Replies tab with its header row, frozen', () => {
   const { gs, sheets } = loadCodeGs();
@@ -94,4 +94,17 @@ test('the time received is Ulaanbaatar time whatever the clock zone', () => {
   const { gs } = loadCodeGs();
   assert.equal(gs.ubTime_(Date.parse('2026-12-19T10:00:00Z')), '2026-12-19 18:00:00');
   assert.equal(gs.ubTime_(Date.parse('2026-12-31T16:30:05Z')), '2027-01-01 00:30:05');
+});
+
+test('the sheet takes at most 300 replies', () => {
+  assert.equal(loadCodeGs().gs.MAX_ROWS, 300);
+});
+
+test('the script asks for this spreadsheet only and calls no other Google service', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../apps-script/Code.gs', import.meta.url), 'utf8');
+  assert.match(src, /@OnlyCurrentDoc/);
+  for (const name of ['DriveApp', 'UrlFetchApp', 'MailApp', 'GmailApp', 'ScriptApp', 'openById', 'openByUrl']) {
+    assert.ok(!src.includes(name), `Code.gs names ${name}`);
+  }
 });

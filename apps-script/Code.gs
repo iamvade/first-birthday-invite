@@ -25,7 +25,8 @@ var LIMITS = { name: 60, people: 20 };
 var MAX_BODY = 4096; // characters in one reply; a real one is under 300
 var MAX_ROWS = 300; // replies kept; a new reply after that answers "full"
 var LOCK_WAIT_MS = 10000;
-var ID_RE = /^[A-Za-z0-9_-]{16,64}$/;
+// The page's reply id: 32 random hex digits (storage.js, ID_RE).
+var ID_RE = /^[0-9a-f]{32}$/;
 // Ulaanbaatar is UTC+8 all year (no summer time since 2017).
 var UB_OFFSET_MS = 8 * 3600 * 1000;
 
@@ -88,9 +89,11 @@ function placeReply_(ids, id, maxRows) {
 
 // ---------- checks, the same as the page's validateRsvp ----------
 
-// Bidi overrides and isolates, zero-width space and marks, and the BOM can
-// flip or hide text. The zero-width joiners stay, for emoji.
-var INVISIBLE_RE = /[​‎‏‪-‮⁦-⁩﻿]/g;
+// Soft hyphen, bidi marks, overrides and isolates, the Mongolian vowel
+// separator, zero-width space, word joiner, BOM and tag characters can flip
+// or hide text. The zero-width joiners stay, for emoji. Written as escapes,
+// the same list as logic.js.
+var INVISIBLE_RE = /[\u00AD\u061C\u180E\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF\u{E0000}-\u{E007F}]/gu;
 
 function cleanText_(value, max) {
   var s = String(value === null || value === undefined ? '' : value).normalize('NFC').replace(INVISIBLE_RE, '');
@@ -123,7 +126,7 @@ function checkReply_(raw) {
   if (typeof input.id !== 'string' || !ID_RE.test(input.id)) return { ok: false, reason: 'bad_id' };
 
   var errors = {};
-  var name = cleanText_(input.name, LIMITS.name);
+  var name = typeof input.name === 'string' ? cleanText_(input.name, LIMITS.name) : '';
   var c = input.coming;
   var coming = c === true || c === 'yes' ? true : c === false || c === 'no' ? false : null;
   if (coming === null) errors.coming = 'required';

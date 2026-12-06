@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { validateRsvp, LIMITS } from '../logic.js';
+import { validateRsvp, LIMITS, cleanText } from '../logic.js';
 import { loadCodeGs, post } from './support/apps-script.js';
 
 const contract = JSON.parse(readFileSync(new URL('./replies.contract.json', import.meta.url), 'utf8'));
@@ -53,4 +53,21 @@ test('script and page use the same limits', () => {
   const { gs } = loadCodeGs();
   assert.equal(gs.LIMITS.name, LIMITS.name);
   assert.equal(gs.LIMITS.people, LIMITS.people);
+});
+
+test('script and page use the same reply id pattern: 32 hex digits', async () => {
+  const { ID_RE } = await import('../storage.js');
+  const { gs } = loadCodeGs();
+  assert.equal(gs.ID_RE.source, ID_RE.source);
+  assert.equal(ID_RE.source, '^[0-9a-f]{32}$');
+});
+
+test('script and page clean a name the same way, over every code point from U+0000 to U+3000 and the tags block', () => {
+  const { gs } = loadCodeGs();
+  const points = [];
+  for (let i = 0; i < 0x3000; i++) if (i < 0xD800 || i > 0xDFFF) points.push(i);
+  for (let i = 0xFE00; i < 0xFF00; i++) points.push(i);
+  for (let i = 0xE0000; i < 0xE0080; i++) points.push(i);
+  const text = String.fromCodePoint(...points);
+  assert.equal(gs.cleanText_(text, 1e6), cleanText(text, 1e6));
 });
