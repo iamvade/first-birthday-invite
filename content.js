@@ -45,6 +45,11 @@ export default {
     phone: '',
   },
 
+  // Where replies go: the Google Sheet web app's address, the one that ends
+  // in /exec (README, "Turn on replies"). With '' replies stay on the
+  // guest's own phone and the reply form says they are not sent yet.
+  repliesUrl: '',
+
   // Music: put an .mp3 in the music folder and write its name here,
   // for example 'music/song.mp3'. Leave it as null for no music button.
   music: null,
@@ -160,8 +165,9 @@ export default {
     more: 'Нэмэх',
 
     // The thank-you line after a guest sends a reply.
-    // `kept` is used while replies stay on the guest's phone (now);
-    // `sent` once replies reach the family (the Google Sheet, next step).
+    // `kept` is used while replies stay on the guest's phone (no repliesUrl);
+    // `sent` once the Google Sheet has saved the reply;
+    // `updated` when a guest sends again and their earlier reply is replaced.
     thanks: {
       kept: {
         coming: 'Баярлалаа! Таны хариу энэ утсанд хадгалагдлаа, бидэнд одоохондоо илгээгдээгүй.',
@@ -170,6 +176,10 @@ export default {
       sent: {
         coming: 'Баярлалаа! Таныг хүлээж байна.',
         notComing: 'Баярлалаа! Хариуг тань хүлээж авлаа.',
+      },
+      updated: {
+        coming: 'Баярлалаа! Хариуг тань шинэчиллээ. Таныг хүлээж байна.',
+        notComing: 'Баярлалаа! Хариуг тань шинэчилж, хүлээж авлаа.',
       },
     },
 
