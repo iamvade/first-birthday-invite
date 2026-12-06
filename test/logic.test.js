@@ -2,6 +2,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { monthGrid } from '../logic.js';
 
+// The date words as content.js writes them (an independent copy, so a test
+// fails if the code stops using what it is given).
+const WORDS = {
+  weekdays: ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба'],
+  monthDay: '{month}-р сарын {day}',
+  monthTitle: '{year} оны {month}-р сар',
+  full: '{year} оны {monthDay} · {weekday} · {time}',
+};
+const HOURS = 2;
+
 test('month grid for March 2027 matches the mockup calendar, week starting Sunday', () => {
   const g = monthGrid('2027-03-13T12:00:00+08:00');
   assert.equal(g.year, 2027);
@@ -38,12 +48,12 @@ test('month grid uses the date written in the value, not the guest timezone', ()
 import { writtenDate } from '../logic.js';
 
 test('written date matches the mockup cover line', () => {
-  assert.equal(writtenDate('2027-03-13T12:00:00+08:00'), '2027 оны 3-р сарын 13 · Бямба · 12:00');
+  assert.equal(writtenDate('2027-03-13T12:00:00+08:00', WORDS), '2027 оны 3-р сарын 13 · Бямба · 12:00');
 });
 
 test('written date names each weekday and pads the minutes', () => {
-  assert.equal(writtenDate('2027-03-14T09:05:00+08:00'), '2027 оны 3-р сарын 14 · Ням · 09:05');
-  assert.equal(writtenDate('2027-03-17T18:30:00+08:00'), '2027 оны 3-р сарын 17 · Лхагва · 18:30');
+  assert.equal(writtenDate('2027-03-14T09:05:00+08:00', WORDS), '2027 оны 3-р сарын 14 · Ням · 09:05');
+  assert.equal(writtenDate('2027-03-17T18:30:00+08:00', WORDS), '2027 оны 3-р сарын 17 · Лхагва · 18:30');
 });
 
 import { countdown } from '../logic.js';
@@ -53,20 +63,20 @@ const startMs = Date.UTC(2027, 2, 13, 4, 0, 0); // 12:00 in Ulaanbaatar
 
 test('countdown splits the time left into days, hours, minutes, seconds', () => {
   const now = startMs - ((3 * 24 + 4) * 3600 + 5 * 60 + 6) * 1000;
-  assert.deepEqual(countdown(START, now), { state: 'before', days: 3, hours: 4, minutes: 5, seconds: 6 });
+  assert.deepEqual(countdown(START, now, HOURS), { state: 'before', days: 3, hours: 4, minutes: 5, seconds: 6 });
 });
 
 test('countdown rounds partial seconds down', () => {
-  assert.deepEqual(countdown(START, startMs - 1500), { state: 'before', days: 0, hours: 0, minutes: 0, seconds: 1 });
+  assert.deepEqual(countdown(START, startMs - 1500, HOURS), { state: 'before', days: 0, hours: 0, minutes: 0, seconds: 1 });
 });
 
 test('countdown shows the started state from the start time, not zeros', () => {
-  assert.deepEqual(countdown(START, startMs), { state: 'started' });
-  assert.deepEqual(countdown(START, startMs + 90 * 60 * 1000), { state: 'started' });
+  assert.deepEqual(countdown(START, startMs, HOURS), { state: 'started' });
+  assert.deepEqual(countdown(START, startMs + 90 * 60 * 1000, HOURS), { state: 'started' });
 });
 
 test('countdown shows the ended state once the two-hour party is over', () => {
-  assert.deepEqual(countdown(START, startMs + 2 * 3600 * 1000), { state: 'ended' });
+  assert.deepEqual(countdown(START, startMs + 2 * 3600 * 1000, HOURS), { state: 'ended' });
 });
 
 import { icsText } from '../logic.js';
@@ -77,6 +87,7 @@ const EVENT = {
   location: '«Солонго» танхим, 3 давхар; Улаанбаатар',
   description: 'Line one\nback\\slash',
   now: Date.UTC(2026, 11, 6, 9, 30, 15),
+  hours: HOURS,
 };
 
 const unfold = (text) => text.replace(/\r\n /g, '');
@@ -226,9 +237,9 @@ test('a start written with another offset is shown, counted and filed as the sam
   const tokyo = '2027-03-13T13:00:00+09:00'; // the same instant as 12:00 in Ulaanbaatar
   const utc = '2027-03-13T04:00:00Z';
   for (const iso of [tokyo, utc]) {
-    assert.equal(writtenDate(iso), '2027 оны 3-р сарын 13 · Бямба · 12:00');
-    assert.deepEqual(countdown(iso, startMs), { state: 'started' });
-    assert.deepEqual(countdown(iso, startMs - 1000), { state: 'before', days: 0, hours: 0, minutes: 0, seconds: 1 });
+    assert.equal(writtenDate(iso, WORDS), '2027 оны 3-р сарын 13 · Бямба · 12:00');
+    assert.deepEqual(countdown(iso, startMs, HOURS), { state: 'started' });
+    assert.deepEqual(countdown(iso, startMs - 1000, HOURS), { state: 'before', days: 0, hours: 0, minutes: 0, seconds: 1 });
     const lines = unfold(icsText({ ...EVENT, start: iso })).split('\r\n');
     assert.ok(lines.includes('DTSTART;TZID=Asia/Ulaanbaatar:20270313T120000'), iso);
     assert.ok(lines.includes('DTEND;TZID=Asia/Ulaanbaatar:20270313T140000'), iso);
@@ -241,7 +252,7 @@ test('the calendar day follows Ulaanbaatar time when the start is written in UTC
 
 test('a start without an offset is refused, because its instant would depend on the guest', () => {
   assert.throws(() => startMsOf('2027-03-13T12:00:00'));
-  assert.throws(() => writtenDate('2027-03-13T12:00:00'));
+  assert.throws(() => writtenDate('2027-03-13T12:00:00', WORDS));
 });
 
 test('month grid for a month that starts on Sunday has no empty cell before the 1st (August 2027)', () => {
@@ -272,9 +283,41 @@ test('month grid for a 28-day February that starts on Sunday is exactly four ful
 });
 
 test('countdown one millisecond before the start still counts down', () => {
-  assert.deepEqual(countdown(START, startMs - 1), { state: 'before', days: 0, hours: 0, minutes: 0, seconds: 0 });
+  assert.deepEqual(countdown(START, startMs - 1, HOURS), { state: 'before', days: 0, hours: 0, minutes: 0, seconds: 0 });
 });
 
 test('countdown one millisecond before the end is still the started state', () => {
-  assert.deepEqual(countdown(START, startMs + 2 * 3600 * 1000 - 1), { state: 'started' });
+  assert.deepEqual(countdown(START, startMs + 2 * 3600 * 1000 - 1, HOURS), { state: 'started' });
+});
+
+import { monthDay, monthTitle } from '../logic.js';
+
+test('date words come from the words given, not from the code', () => {
+  const words = {
+    weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    monthDay: '{day}/{month}',
+    monthTitle: '{month}/{year}',
+    full: '{weekday} {monthDay}/{year} at {time}',
+  };
+  assert.equal(writtenDate('2027-03-13T12:00:00+08:00', words), 'Sat 13/3/2027 at 12:00');
+  assert.equal(monthDay('2027-03-01', words), '1/3');
+  assert.equal(monthTitle('2027-03-13T12:00:00+08:00', words), '3/2027');
+});
+
+test('the reply-by date and the calendar heading are written with the content words', () => {
+  assert.equal(monthDay('2027-03-01', WORDS), '3-р сарын 1');
+  assert.equal(monthTitle('2027-03-13T12:00:00+08:00', WORDS), '2027 оны 3-р сар');
+});
+
+test('the party length given sets the ended state and the calendar end time', () => {
+  assert.deepEqual(countdown(START, startMs + 2 * 3600 * 1000, 3), { state: 'started' });
+  assert.deepEqual(countdown(START, startMs + 3 * 3600 * 1000, 3), { state: 'ended' });
+  const lines = unfold(icsText({ ...EVENT, hours: 3 })).split('\r\n');
+  assert.ok(lines.includes('DTEND;TZID=Asia/Ulaanbaatar:20270313T150000'));
+});
+
+test('a half-hour party length is allowed', () => {
+  const lines = unfold(icsText({ ...EVENT, hours: 1.5 })).split('\r\n');
+  assert.ok(lines.includes('DTEND;TZID=Asia/Ulaanbaatar:20270313T133000'));
+  assert.deepEqual(countdown(START, startMs + 90 * 60 * 1000, 1.5), { state: 'ended' });
 });

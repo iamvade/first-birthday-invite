@@ -6,11 +6,12 @@ import content from './content.js';
 import * as storage from './storage.js';
 import {
   monthGrid, monthTitle, monthDay, writtenDate, startTime, countdown,
-  icsText, guestName, fill, LIMITS, WEEKDAYS_SHORT, validateRsvp, validateWish,
+  icsText, guestName, fill, LIMITS, validateRsvp, validateWish,
 } from './logic.js';
 
 const T = content.text;
-const vars = { name: content.name };
+const vars = { name: content.name, hours: content.durationHours };
+const W = T.dateWords;
 const $ = (id) => document.getElementById(id);
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -80,7 +81,7 @@ function renderCover() {
     icon: svgIcon(['M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z', 'M9 13h.01M15 13h.01', 'M9.5 16a3.5 3.5 0 0 0 5 0'], 48),
   });
   $('cover-name').textContent = content.name;
-  $('cover-date').textContent = writtenDate(content.start);
+  $('cover-date').textContent = writtenDate(content.start, W);
 
   $('open').addEventListener('click', openInvite);
 }
@@ -111,12 +112,12 @@ function renderInvitation() {
 
 // ---------- 3. date and countdown ----------
 function renderDate() {
-  $('month-title').textContent = monthTitle(content.start);
+  $('month-title').textContent = monthTitle(content.start, W);
   const g = monthGrid(content.start);
   const cal = $('calendar');
-  WEEKDAYS_SHORT.forEach((d) => cal.append(h('b', {}, d)));
+  W.weekdaysShort.forEach((d) => cal.append(h('b', {}, d)));
   for (const d of g.weeks.flat()) cal.append(h('span', { class: d === g.day ? 'day' : null }, d ?? ''));
-  $('date-words').textContent = writtenDate(content.start);
+  $('date-words').textContent = writtenDate(content.start, W);
   $('start-time').textContent = startTime(content.start);
 
   const box = $('countdown');
@@ -127,7 +128,7 @@ function renderDate() {
   });
   let timer = null;
   const tick = () => {
-    const c = countdown(content.start, Date.now());
+    const c = countdown(content.start, Date.now(), content.durationHours);
     if (c.state !== 'before') {
       box.hidden = true;
       $('countdown-title').hidden = true;
@@ -156,6 +157,7 @@ function renderPlace() {
   $('add-calendar').addEventListener('click', () => {
     const text = icsText({
       start: content.start,
+      hours: content.durationHours,
       title: fill(T.calendarTitle, vars),
       location: [content.venue, content.address].filter(Boolean).join(', '),
       description: [fill(T.invitation, vars), content.mapUrl].filter(Boolean).join('\n'),
@@ -181,7 +183,7 @@ function renderProgramme() {
     ));
   }
   const chips = $('programme-chips');
-  for (const c of T.programmeChips || []) chips.append(h('li', {}, c));
+  for (const c of T.programmeChips || []) chips.append(h('li', {}, fill(c, vars)));
 }
 
 // ---------- 6. first year ----------
@@ -286,7 +288,7 @@ function renderWishes() {
 
 // ---------- 9. RSVP ----------
 function renderRsvp() {
-  const by = content.rsvpBy ? monthDay(content.rsvpBy) : '';
+  const by = content.rsvpBy ? monthDay(content.rsvpBy, W) : '';
   $('rsvp-prompt').textContent = fill(content.rsvpPrompt || '', { ...vars, date: by });
   $('rsvp-prompt').hidden = !content.rsvpPrompt;
 
