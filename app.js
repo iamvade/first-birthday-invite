@@ -339,9 +339,14 @@ function renderRsvp() {
 
   // One reply per answer: after a send the button stays off until the guest
   // changes something, so a second press does not send the same reply twice.
+  // A change made while the reply is still being sent counts too: the button
+  // comes back on after the save, so the new answer can be sent.
   const send = $('rsvp-send');
   let sent = false;
+  let saving = false;
+  let changedWhileSaving = false;
   const changed = () => {
+    if (saving) { changedWhileSaving = true; return; }
     if (!sent) return;
     sent = false;
     send.disabled = false;
@@ -362,9 +367,14 @@ function renderRsvp() {
     });
     if (!check.ok) return;
     const status = $('rsvp-status');
-    if (!(await submitWith(send, status, () => storage.saveRsvp(check.value)))) return;
+    saving = true;
+    changedWhileSaving = false;
+    const saved = await submitWith(send, status, () => storage.saveRsvp(check.value));
+    saving = false;
+    if (!saved) return;
     thank(status, check.value.coming ? 'coming' : 'notComing');
-    sent = true;
+    sent = !changedWhileSaving;
+    send.disabled = sent;
   });
   form.addEventListener('input', changed);
   form.addEventListener('change', changed);
