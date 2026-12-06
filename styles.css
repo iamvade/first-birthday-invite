@@ -232,7 +232,6 @@ textarea { resize: vertical; line-height: 1.5; }
 input:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
 [aria-invalid="true"] { border-color: var(--err) !important; }
 .err { color: var(--err); font-size: 15px; font-weight: 700; }
-.counter { color: var(--muted); font-size: 14px; text-align: right; }
 .label-hint { font-size: 14px; font-weight: 400; color: var(--muted); }
 .contact { text-align: center; font-size: 16px; color: var(--ink); margin: -6px 0 14px; }
 .contact a { color: var(--accent); font-weight: 800; white-space: nowrap; display: inline-block; padding: 10px 4px; }

@@ -71,7 +71,7 @@ Runs the `node --test` tests in `test/` for the logic in `logic.js`: the month c
 4. **Programme.** Six items, each with its own time.
 5. **Her first year.** One photo a month and three small facts.
 6. **Closing line.** One warm line before the reply form.
-7. **RSVP and sign-off.** Coming or not, number of adults and children, an optional food note, a reply-by date when one is set, the parents' names.
+7. **RSVP and sign-off.** Coming or not, number of adults and children, a reply-by date when one is set, the parents' names.
 
 ## Copy (Mongolian drafts, to proofread)
 
@@ -122,7 +122,7 @@ Chosen: Blush and gold. On the real page the text colours are a little darker th
 
 - **Keep it to one or two hours, around her nap.** Babies get fussy in longer parties. Sources: [Pampers](https://www.pampers.com/en-us/toddler/parenting-life/article/your-babys-first-birthday), [Evite](https://www.evite.com/blog/inspiration-ideas/babys-1st-birthday-party-guide/).
 - **Send it about three weeks ahead; ask for replies 10 to 14 days before.** Source: [Evite](https://www.evite.com/blog/inspiration-ideas/babys-1st-birthday-party-guide/).
-- **Ask about food needs in the RSVP.** Source: [Adobe Express](https://www.adobe.com/in/express/discover/messages/invitation/birthday/first).
+- **Ask about food needs in the RSVP.** Not used: the owner left the food note off the form. Source: [Adobe Express](https://www.adobe.com/in/express/discover/messages/invitation/birthday/first).
 - **Put her photo on the invite and state the gift preference on it.** The photo is used; the page has no gift line. Sources: [Greetings Island](https://www.greetingsisland.com/blog?p=2522), [Shutterfly](https://www.shutterfly.com/ideas/?p=40366).
 - **A monthly photo timeline and first-year facts.** Sources: [Hallmark](https://ideas.hallmark.com/?p=291871), [Minted](https://www.minted.com/lp/first-birthday-party-ideas).
 - **Wishes as a time capsule, opened at 18.** Not used: the owner left wishes off the page. Sources: [Greenvelope](https://www.greenvelope.com/blog/?p=20538), [Cradlewise](https://cradlewise.com/en-CA/blog/10-creative-ways-to-document-baby-milestones).
