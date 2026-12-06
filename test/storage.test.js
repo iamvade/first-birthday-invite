@@ -155,10 +155,16 @@ test('nothing kept, a broken record or blocked storage gives no last reply', () 
   assert.equal(makeReplies({ url: '', store: brokenStore }).lastReply(), null);
 });
 
-test('a record from before this change (no status) reads as unsent', () => {
+test('a record from before this change (no status) was never posted, so it reads as kept', () => {
   const store = memoryStore();
   store.setItem('invite.rsvp', JSON.stringify({ coming: true, adults: 1, children: 0, name: 'Хуучин', savedAt: '2026-12-01T00:00:00Z' }));
-  assert.deepEqual(makeReplies({ url: standIn.url(), store }).lastReply(), { status: 'unsent', value: { coming: true, adults: 1, children: 0, name: 'Хуучин' } });
+  assert.deepEqual(makeReplies({ url: standIn.url(), store }).lastReply(), { status: 'kept', value: { coming: true, adults: 1, children: 0, name: 'Хуучин' } });
+});
+
+test('a record with a status the page does not know reads as unsent, the careful choice', () => {
+  const store = memoryStore();
+  store.setItem('invite.rsvp', JSON.stringify({ status: 'toString', value: { coming: 'no', name: 'Сонин' } }));
+  assert.equal(makeReplies({ url: standIn.url(), store }).lastReply().status, 'unsent');
 });
 
 // ---------- two people, one phone ----------

@@ -102,7 +102,9 @@ function readKept(store) {
   const raw = rec.value && typeof rec.value === 'object' ? rec.value : rec;
   const r = validateRsvp(raw);
   if (!r.ok) return null;
-  const status = ['sent', 'kept'].includes(rec.status) ? rec.status : 'unsent';
+  // The old shape came from the page before it could post, so it was never
+  // sent. Any other status the page does not know may have been: 'unsent'.
+  const status = raw === rec ? 'kept' : ['sent', 'kept'].includes(rec.status) ? rec.status : 'unsent';
   return { status, value: r.value };
 }
 

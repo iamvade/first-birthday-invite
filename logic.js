@@ -316,7 +316,11 @@ export function replyStep(state = { phase: 'idle' }, event = {}) {
       const kept = event.stored;
       if (!kept || typeof kept !== 'object') return { phase: 'idle' };
       if (!event.repliesSent) return { phase: 'back', saved: 'kept' };
-      return { phase: 'back', saved: kept.status === 'sent' ? 'sent' : 'unsent' };
+      if (kept.status === 'sent') return { phase: 'back', saved: 'sent' };
+      // 'kept': kept before the sheet was turned on, so no request was made.
+      if (kept.status === 'kept') return { phase: 'back', saved: 'notSent' };
+      // 'unsent' (or anything else): a request may have reached the sheet.
+      return { phase: 'back', saved: 'unsure' };
     }
     case 'send':
       return { phase: 'sending', changedWhileSending: false };
@@ -328,7 +332,7 @@ export function replyStep(state = { phase: 'idle' }, event = {}) {
     case 'change':
       if (state.phase === 'sending') return { ...state, changedWhileSending: true };
       if (state.phase === 'sent' || state.phase === 'changed') return { phase: 'changed' };
-      if (state.phase === 'back' && state.saved !== 'unsent') return { phase: 'changed' };
+      if (state.phase === 'back' && (state.saved === 'sent' || state.saved === 'kept')) return { phase: 'changed' };
       return state;
     default:
       return state;
@@ -346,7 +350,8 @@ export function replyView(state, T, { sent }) {
     case 'changed':
       return { text: T.changedNotSent, bad: false, disabled: false };
     case 'back':
-      if (state.saved === 'unsent') return { text: T.returnUnsent, bad: false, disabled: false };
+      if (state.saved === 'unsure') return { text: T.returnUnsent, bad: false, disabled: false };
+      if (state.saved === 'notSent') return { text: T.returnNotSent, bad: false, disabled: false };
       return { text: state.saved === 'sent' ? T.returnSent : T.returnKept, bad: false, disabled: true };
     case 'failed':
       return { text: state.retry ? T.sendFailed : T.sendRefused, bad: true, disabled: false };
