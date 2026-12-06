@@ -17,3 +17,11 @@ test('her first year shows the three facts and no month-by-month photos', () => 
   assert.equal(content.firstYear, undefined);
   assert.deepEqual(content.facts.map((f) => `${f.value} ${f.label}`), ['365 өдөр', '6 шүд', '«аабаа» анхны үг']);
 });
+
+test('the hidden field robots fill in is inert, so no person or screen reader reaches it', () => {
+  assert.match(html, /<p class="trap" aria-hidden="true" inert>/);
+});
+
+test('the page names its own small icon, so the browser does not ask for /favicon.ico', () => {
+  assert.match(html, /<link rel="icon" href="data:image\/svg\+xml,/);
+});
