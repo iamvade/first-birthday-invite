@@ -48,7 +48,7 @@ export default {
   // Where replies go: the Google Sheet web app's address, the one that ends
   // in /exec (README, "Turn on replies"). With '' replies stay on the
   // guest's own phone and the reply form says they are not sent yet.
-  repliesUrl: '',
+  repliesUrl: 'https://script.google.com/macros/s/AKfycbyPhRkFb76qXojNpz1OV1wolOxawaJNsaArik1GF2paptqutOxyh9PNb6g1016x-6jNGw/exec',
 
   // Music: put an .mp3 in the music folder and write its name here,
   // for example 'music/song.mp3'. Leave it as null for no music button.
