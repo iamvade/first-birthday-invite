@@ -273,9 +273,9 @@ function reveal(el) {
 // Disables the button while saving; keeps what was typed when saving fails.
 // Resolves true when saved, false when the save failed. The button is
 // disabled, so it loses focus: focus moves to the status line instead, which
-// then holds the thank-you or the error. After a save the button is left
-// off when offAfterSave is set; after a failed save it is always back on.
-async function submitWith(button, status, save, { offAfterSave = false } = {}) {
+// then holds the thank-you or the error. After a save the button stays off,
+// so the same reply is not sent twice; after a failed save it is back on.
+async function submitWith(button, status, save) {
   const hadFocus = document.activeElement === button;
   button.disabled = true;
   status.classList.remove('bad');
@@ -291,7 +291,7 @@ async function submitWith(button, status, save, { offAfterSave = false } = {}) {
     status.textContent = T.sendFailed;
     reveal(status);
   }
-  button.disabled = saved && offAfterSave;
+  button.disabled = saved;
   return saved;
 }
 
@@ -372,7 +372,7 @@ function renderRsvp() {
     });
     if (!check.ok) return;
     const status = $('rsvp-status');
-    if (!(await submitWith(send, status, () => storage.saveRsvp(check.value), { offAfterSave: true }))) return;
+    if (!(await submitWith(send, status, () => storage.saveRsvp(check.value)))) return;
     thank(status, check.value.coming ? 'coming' : 'notComing');
     sent = true;
   });
@@ -412,7 +412,8 @@ function setupTabs() {
     queued = false;
     const line = window.innerHeight * 0.35;
     let current = sections[0];
-    for (const s of sections) if (s.getBoundingClientRect().top <= line) current = s;
+    // A hidden section (an empty closing line) has no box and must not count.
+    for (const s of sections) if (!s.hidden && s.getBoundingClientRect().top <= line) current = s;
     // At the very bottom, the last section counts even if it is short.
     if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = sections[sections.length - 1];
     const tab = tabFor[current.id];
