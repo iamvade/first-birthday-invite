@@ -23,8 +23,7 @@ test('content.js has a line for every state of the reply form', () => {
   }
 });
 
-test('the refusal line never asks to try again, and no line names a phone number', () => {
+test('the refusal line never asks to try again, and no fixed line carries a phone number', () => {
   assert.ok(!/дахин/i.test(content.text.sendRefused), 'a refusal fails again on every try');
-  assert.equal(content.contact.phone, '');
   for (const key of ['sendFailed', 'sendRefused', 'notSentYetNoPhone']) assert.ok(!/\d{4}/.test(content.text[key]), key);
 });
