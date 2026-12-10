@@ -3,7 +3,7 @@
 //
 //  Change the text between the quotes '...' and save the file.
 //  Keep the quotes, the commas at line ends and the brackets as they are.
-//  The programme is a draft to confirm; the photos are still to come.
+//  The programme is a draft to confirm.
 //
 //  {name} anywhere in a text is replaced with her name below.
 // =====================================================================
