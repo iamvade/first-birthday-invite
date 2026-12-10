@@ -4,7 +4,7 @@ A phone-first invitation page for a one-year-old girl's birthday party, for fami
 
 `index.html` is the page: one scrolling invitation a guest opens on a phone, in the Blush and gold theme. It uses `styles.css`, `app.js`, `logic.js` and `storage.js`, and takes every word, date and photo name from `content.js`.
 
-The page has the real details; the photos are still to come (see "Still needed" below).
+The page has the real details and both photos. Both photos are crops of one picture; a second picture can replace `wide.jpg` (see "Still needed" below).
 
 ## Status
 
@@ -69,7 +69,7 @@ To try the page against the stand-in by hand, run `node test/support/stand-in.js
 
 ## Still needed
 
-- Photos, two: the cover portrait and one wide photo. Until they are in `photos/`, the dashed placeholder boxes show.
+- Optional: a second picture for `photos/wide.jpg`. Both photos are now the same picture (brightened and colour-corrected), cropped square for the cover and 3:2 for the wide spot.
 - Confirmation of the programme: the evening times in `content.js` are a draft.
 
 ## Turn on replies
